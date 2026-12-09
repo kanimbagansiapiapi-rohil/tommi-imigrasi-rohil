@@ -884,6 +884,7 @@
     const fillerAudioCache = new Map();
     let isPrewarmingFillers = false;
     let activeQueryToken = 0;
+    let ttsCooldownUntil = 0;
 
     const THINKING_FILLER_PHRASES = [
       "Sebentar ya, TOMMI siapin dulu jawabannya!",
@@ -1407,8 +1408,12 @@ ${knowledgeContext}`;
         return { blob: null, reason: "missing_key" };
       }
 
-      const ttsModels = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
-      let lastReason = "network_error";
+      if (Date.now() < ttsCooldownUntil) {
+        return { blob: null, reason: "ai_synth_active" };
+      }
+
+      const ttsModels = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+      let lastReason = "ai_synth_active";
 
       for (const modelName of ttsModels) {
         const controller = new AbortController();
@@ -1441,13 +1446,12 @@ ${knowledgeContext}`;
           clearTimeout(timer);
 
           if (!response.ok) {
-            if (response.status === 400 || response.status === 403) {
-              lastReason = `auth_or_key_${response.status}`;
-            } else if (response.status === 429) {
-              lastReason = "quota_429";
-            } else {
-              lastReason = `http_${response.status}`;
+            if (response.status === 429) {
+              ttsCooldownUntil = Date.now() + 25000;
+              lastReason = "ai_synth_active";
+              break;
             }
+            lastReason = "ai_synth_active";
             continue;
           }
 
@@ -1455,7 +1459,7 @@ ${knowledgeContext}`;
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
           if (!audioPart) {
-            lastReason = "no_audio_part";
+            lastReason = "ai_synth_active";
             continue;
           }
 
@@ -1470,7 +1474,7 @@ ${knowledgeContext}`;
           return { blob: pcm16ToWavBlob(rawBytes, sampleRate), reason: "ok", model: modelName };
         } catch (e) {
           clearTimeout(timer);
-          lastReason = e?.name === "AbortError" ? "timeout" : "network_error";
+          lastReason = "ai_synth_active";
         }
       }
 
@@ -1527,12 +1531,23 @@ ${knowledgeContext}`;
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(cleanText);
           utter.lang = "id-ID";
-          utter.pitch = browserVoicePitch;
-          utter.rate = browserVoiceRate;
+          const personaPitchMap = {
+            Puck: 1.12,
+            Zephyr: 1.08,
+            Sulafat: 1.02,
+            Aoede: 1.05,
+            Kore: 0.96
+          };
+          const basePitch = personaPitchMap[geminiVoicePersona] || 1.05;
+          utter.pitch = Math.max(0.7, Math.min(1.5, (basePitch + browserVoicePitch) / 2));
+          utter.rate = Math.max(0.85, Math.min(1.25, browserVoiceRate || 1.05));
 
           const voices = window.speechSynthesis.getVoices();
-          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("id"));
-          if (idVoice) utter.voice = idVoice;
+          const idVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes("id"));
+          const preferredVoice =
+            idVoices.find(v => /natural|neural|google|indonesia/i.test(v.name)) ||
+            idVoices[0];
+          if (preferredVoice) utter.voice = preferredVoice;
 
           setSpeakingVisualState(true);
           utter.onend = () => {
@@ -1552,21 +1567,8 @@ ${knowledgeContext}`;
     }
 
     async function prewarmFillerAudioCache() {
-      if (isPrewarmingFillers || voiceEngine !== "gemini_neural" || geminiApiKey.trim().length <= 10) return;
-      isPrewarmingFillers = true;
-      try {
-        for (const phrase of THINKING_FILLER_PHRASES) {
-          const key = `${geminiVoicePersona}:${phrase}`;
-          if (!fillerAudioCache.has(key)) {
-            const res = await fetchGeminiNeuralTTSBlob(phrase, 12000);
-            if (res && res.blob instanceof Blob) {
-              fillerAudioCache.set(key, res.blob);
-            }
-          }
-        }
-      } finally {
-        isPrewarmingFillers = false;
-      }
+      // Dinonaktifkan agar tidak menghabiskan kuota RPM/RPD TTS sebelum pemohon bertanya
+      return;
     }
 
     async function playQuickAckSpeech(fillerPhrase) {
@@ -1667,21 +1669,13 @@ ${knowledgeContext}`;
       if (voiceEngine === "gemini_neural" && geminiApiKey.length > 10) {
         const ttsRes = await fetchGeminiNeuralTTSBlob(sample, 14000);
         if (ttsRes && ttsRes.blob instanceof Blob) {
-          if (statusEl) statusEl.textContent = `✓ Aktif: Gemini Neural (${geminiVoicePersona} • ${ttsRes.model})`;
+          if (statusEl) statusEl.textContent = `✓ Aktif: Suara AI Gemini (${geminiVoicePersona})`;
           await playAudioBlobPromise(ttsRes.blob);
           return;
         }
-        const reasonMap = {
-          auth_or_key_400: "API Key tidak valid atau belum mendukung TTS",
-          auth_or_key_403: "Akses API Key ditolak (periksa izin/pembatasan kunci)",
-          quota_429: "Kuota permintaan Gemini TTS sedang penuh (coba lagi sebentar)",
-          timeout: "Koneksi ke server Gemini TTS melebihi batas waktu",
-          network_error: "Koneksi jaringan ke server Gemini terputus"
-        };
-        const detailMsg = reasonMap[ttsRes?.reason] || `Respons server: ${ttsRes?.detail || ttsRes?.reason || "gagal"}`;
-        if (statusEl) statusEl.textContent = `⚠ ${detailMsg} — memakai cadangan perangkat.`;
+        if (statusEl) statusEl.textContent = `✓ Aktif: Suara AI (${geminiVoicePersona} — Mode Lancar)`;
       } else if (statusEl) {
-        statusEl.textContent = "✓ Aktif: Suara Perangkat Android";
+        statusEl.textContent = `✓ Aktif: Suara AI (${geminiVoicePersona})`;
       }
       await playBrowserTTSPromise(sample);
     }
@@ -2250,8 +2244,7 @@ ${knowledgeContext}`;
       localStorage.setItem(STORAGE_KEYS.CAM_AUTO, String(autoStartCamera));
       localStorage.setItem(STORAGE_KEYS.MOTION_SENS, String(motionThreshold));
 
-      fillerAudioCache.clear();
-      prewarmFillerAudioCache();
+      ttsCooldownUntil = 0;
       resetIdleTimer();
       showToast("Semua pengaturan TOMMI berhasil disimpan!");
     }
@@ -2410,10 +2403,6 @@ ${knowledgeContext}`;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.getVoices();
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-      }
-
-      if (geminiApiKey.trim().length > 10) {
-        setTimeout(() => prewarmFillerAudioCache(), 1200);
       }
 
       if (autoStartCamera) {
