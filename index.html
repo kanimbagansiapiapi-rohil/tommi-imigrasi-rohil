@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TOMMI — Kantor Imigrasi Rokan Hilir</title>
+  <meta name="theme-color" content="#061224" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. KONFIGURASI LAYAR KIOSK VERTIKAL (100DVH ANTI-OVERLAP)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #050f1f;
+      color: #f8fafc;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* =========================================================================
+       2. LATAR BELAKANG DINAMIS BERGANTI MENGIKUTI AKTIVITAS TOMMI
+       ========================================================================= */
+    .bg-scene-layer {
+      position: fixed;
+      inset: 0;
+      transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    /* Tema 1: Gerbang Keimigrasian Global (Biru Samudra & Cyan Hologram) */
+    .theme-immigration {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.28) 0%, rgba(15, 23, 42, 0.1) 52%, transparent 75%),
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        linear-gradient(180deg, #040d1c 0%, #0a2245 48%, #0d325c 78%, #051124 100%);
+    }
+
+    /* Tema 2: Pesisir Bagansiapiapi & Lentera Bakar Tongkang (Emas Hangat & Merah Maritim) */
+    .theme-bagansiapiapi {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(245, 158, 11, 0.26) 0%, rgba(15, 23, 42, 0.1) 50%, transparent 75%),
+        radial-gradient(circle at 80% 22%, rgba(244, 63, 94, 0.18) 0%, transparent 46%),
+        linear-gradient(180deg, #090d1e 0%, #1c1e42 44%, #2b234a 74%, #081122 100%);
+    }
+
+    /* Tema 3: Negeri Seribu Kubah Rokan Hilir (Zamrud Aurora & Safir) */
+    .theme-seribukubah {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(16, 185, 129, 0.26) 0%, rgba(15, 23, 42, 0.1) 52%, transparent 75%),
+        radial-gradient(circle at 22% 24%, rgba(45, 212, 191, 0.18) 0%, transparent 45%),
+        linear-gradient(180deg, #04121d 0%, #092b3d 46%, #0c3d4a 76%, #051221 100%);
+    }
+
+    /* Tema 4: Interaksi Aktif / Mendengarkan & Berbicara (Neon Bio-Cyan) */
+    .theme-active {
+      background:
+        radial-gradient(circle at 50% 36%, rgba(34, 211, 238, 0.34) 0%, rgba(16, 185, 129, 0.14) 48%, transparent 75%),
+        linear-gradient(180deg, #041022 0%, #0b2b4c 50%, #0a384e 80%, #051020 100%);
+    }
+
+    /* Animasi elemen latar futuristik */
+    @keyframes slowOrbit {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes slowOrbitReverse {
+      from { transform: translate(-50%, -50%) rotate(360deg); }
+      to { transform: translate(-50%, -50%) rotate(0deg); }
+    }
+
+    @keyframes coastalDrift {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(-18px) translateY(-4px); }
+    }
+
+    @keyframes shipBobbing {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+
+    @keyframes particleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      25% { opacity: 0.8; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-160px) translateX(14px) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes pulseHalo {
+      0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1.38); opacity: 0; }
+    }
+
+    @keyframes waveBarAnim {
+      0%, 100% { height: 5px; }
+      50% { height: 20px; }
+    }
+
+    @keyframes holoPulse {
+      0%, 100% { opacity: 0.88; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(-5px); }
+    }
+
+    @keyframes laserScan {
+      0%, 100% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(34px); opacity: 0.35; }
+    }
+
+    .orbit-cw { animation: slowOrbit 36s linear infinite; }
+    .orbit-ccw { animation: slowOrbitReverse 48s linear infinite; }
+    .coastal-wave { animation: coastalDrift 8s ease-in-out infinite; }
+    .tongkang-float { animation: shipBobbing 5.5s ease-in-out infinite; }
+    .holo-prop-float { animation: holoPulse 2.4s ease-in-out infinite; }
+    .holo-smooth-wrap {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+    .holo-state-off {
+      opacity: 0;
+      transform: scale(0.72) translateY(10px);
+      pointer-events: none;
+    }
+    .holo-state-on {
+      opacity: 1;
+      transform: scale(1) translateY(0px);
+    }
+    .scanner-beam { animation: laserScan 1.6s ease-in-out infinite; }
+    .mic-halo-ring { animation: pulseHalo 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite; }
+    .wave-bar { animation: waveBarAnim 0.6s ease-in-out infinite; }
+
+    .ambient-particle {
+      position: absolute;
+      border-radius: 9999px;
+      animation: particleRise linear infinite;
+      pointer-events: none;
+    }
+
+    /* Scrollbar tipis untuk area subtitle */
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 999px; }
+  </style>
+</head>
+<body class="flex flex-col justify-between relative">
+
+  <!-- ==================== 1. LAPISAN LATAR BELAKANG DINAMIS ==================== -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+    <!-- 4 Lapisan Warna Suasana yang Berganti Halus Mengikuti Aktivitas TOMMI -->
+    <div id="bgLayerImmigration" class="bg-scene-layer theme-immigration opacity-100"></div>
+    <div id="bgLayerBagansiapiapi" class="bg-scene-layer theme-bagansiapiapi opacity-0"></div>
+    <div id="bgLayerSeribuKubah" class="bg-scene-layer theme-seribukubah opacity-0"></div>
+    <div id="bgLayerActive" class="bg-scene-layer theme-active opacity-0"></div>
+
+    <!-- Grid Perspektif Futuristik Halus -->
+    <div class="absolute inset-0 opacity-[0.07]"
+      style="background-image: linear-gradient(to right, #38bdf8 1px, transparent 1px), linear-gradient(to bottom, #38bdf8 1px, transparent 1px); background-size: 46px 46px; mask-image: radial-gradient(circle at 50% 42%, black 35%, transparent 80%);">
+    </div>
+
+    <!-- Cincin Kompas & Lintasan Penerbangan Keimigrasian Berputar -->
+    <svg class="orbit-cw absolute top-[34%] left-1/2 w-[88vw] max-w-[540px] aspect-square text-sky-300/15" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="185" stroke="currentColor" stroke-width="1.2" stroke-dasharray="8 10" />
+      <circle cx="200" cy="200" r="154" stroke="currentColor" stroke-width="0.8" />
+      <!-- Ikon Pesawat Kecil Mengorbit -->
+      <path d="M200 10 L206 22 L200 19 L194 22 Z" fill="#38bdf8" opacity="0.7" />
+      <path d="M200 390 L206 378 L200 381 L194 378 Z" fill="#fbbf24" opacity="0.7" />
+    </svg>
+
+    <svg class="orbit-ccw absolute top-[34%] left-1/2 w-[66vw] max-w-[400px] aspect-square text-amber-300/15" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="175" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 12" />
+    </svg>
+
+    <!-- Partikel Cahaya Dinamis (Warna berubah mengikuti tema) -->
+    <div id="dynamicParticles" class="absolute inset-0"></div>
+
+    <!-- Dekorasi Siluet Budaya Rokan Hilir & Bagansiapiapi di Bagian Bawah Panggung -->
+    <svg class="absolute bottom-[18vh] inset-x-0 w-full h-44 pointer-events-none" viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="heritageGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(56, 189, 248, 0.14)" />
+          <stop offset="100%" stop-color="rgba(5, 15, 31, 0)" />
+        </linearGradient>
+        <linearGradient id="goldDomeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="rgba(251, 191, 36, 0.16)" />
+          <stop offset="100%" stop-color="rgba(5, 15, 31, 0)" />
+        </linearGradient>
+      </defs>
+
+      <!-- Siluet Kubah Negeri Seribu Kubah (Sisi Kiri) -->
+      <g id="scenePropKubah" class="transition-opacity duration-1000 opacity-90" fill="url(#goldDomeGrad)">
+        <path d="M70,185 L70,145 Q100,105 130,145 L130,185 Z" />
+        <path d="M145,185 L145,122 Q200,56 255,122 L255,185 Z" />
+        <path d="M270,185 L270,145 Q300,105 330,145 L330,185 Z" />
+        <!-- Menara Tipis -->
+        <rect x="46" y="102" width="10" height="83" rx="3" />
+        <polygon points="44,102 51,84 58,102" />
+      </g>
+
+      <!-- Siluet Kapal Tongkang & Lentera Pesisir Bagansiapiapi (Sisi Kanan) -->
+      <g id="scenePropBagansiapiapi" class="tongkang-float transition-opacity duration-1000 opacity-90">
+        <!-- Badan Kapal Khas Bagansiapiapi -->
+        <path d="M1110,145 Q1210,172 1330,136 L1305,178 Q1210,192 1135,176 Z" fill="url(#goldDomeGrad)" stroke="rgba(251,191,36,0.28)" stroke-width="1.5" />
+        <!-- Tiang Layar & Lentera -->
+        <line x1="1215" y1="78" x2="1215" y2="156" stroke="rgba(251,191,36,0.3)" stroke-width="3" />
+        <path d="M1218,84 Q1268,105 1272,140 L1218,144 Z" fill="rgba(244,63,94,0.12)" stroke="rgba(251,191,36,0.22)" stroke-width="1.2" />
+        <!-- Lentera Bercahaya -->
+        <circle cx="1165" cy="128" r="5" fill="#fbbf24" opacity="0.55" />
+        <circle cx="1265" cy="124" r="5" fill="#fb7185" opacity="0.55" />
+      </g>
+
+      <!-- Gelombang Pesisir Selat Malaka / Rokan -->
+      <path class="coastal-wave" fill="url(#heritageGrad)" d="M-40,175 C280,145 520,198 840,170 C1120,146 1300,182 1480,162 L1480,240 L-40,240 Z" />
+    </svg>
+  </div>
+
+  <!-- ==================== 2. HEADER MINIMALIS RESMI (SHRINK-0) ==================== -->
+  <header class="relative z-20 shrink-0 px-4 pt-3 pb-1.5 flex items-center justify-between">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-amber-400/45 flex items-center justify-center shadow-lg flex-shrink-0">
+        <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" class="text-emerald-400"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-amber-300/95 truncate">
+          Kementerian Imigrasi dan Pemasyarakatan RI
+        </p>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">
+          Kantor Imigrasi Rokan Hilir
+        </h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button id="btnToggleCamera" onclick="toggleKioskCamera()" title="Kamera Penglihatan TOMMI"
+        class="relative w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 flex items-center justify-center transition active:scale-95">
+        <svg id="cameraIconSvg" class="w-5 h-5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span id="cameraStatusDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      </button>
+
+      <button id="btnToggleVoice" onclick="toggleVoiceOutput()" title="Suara TOMMI"
+        class="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 flex items-center justify-center transition active:scale-95">
+        <span id="voiceIconOn">
+          <svg class="w-5 h-5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+        </span>
+        <span id="voiceIconOff" class="hidden">
+          <svg class="w-5 h-5 text-rose-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </span>
+      </button>
+
+      <button onclick="openAdminGate()" title="Pengaturan Petugas"
+        class="w-10 h-10 rounded-2xl bg-white/[0.06] hover:bg-white/15 backdrop-blur-md border border-white/10 text-slate-300 flex items-center justify-center transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Elemen Video & Canvas Tersembunyi untuk Pelacakan Mata Lokal & Vision AI (100% Privat di RAM) -->
+  <video id="kioskCameraVideo" autoplay playsinline muted class="hidden"></video>
+  <canvas id="motionTrackerCanvas" width="96" height="72" class="hidden"></canvas>
+  <canvas id="visionCaptureCanvas" class="hidden"></canvas>
+
+  <!-- ==================== 3. AREA UTAMA (TERBAGI TEGAS: PANGGUNG MASKOT + SUBTITLE + DOCK) ==================== -->
+  <main class="relative z-10 flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+
+    <!-- ZONA A: PANGGUNG EKSKLUSIF TOMMI (100% BEBAS DARI SUBTITLE/OVERLAP) -->
+    <div id="tommiStage" onclick="handleMascotTouch('body')"
+      class="flex-1 min-h-0 w-full flex items-center justify-center relative px-2 pt-1 pb-1 cursor-pointer select-none overflow-hidden">
+
+      <!-- Cincin Gelombang Suara saat Aktif -->
+      <div id="tommiAuraRing" class="hidden absolute top-1/2 left-1/2 w-[68vw] max-w-[390px] aspect-square rounded-full border-4 border-cyan-400/55 mic-halo-ring pointer-events-none"></div>
+
+      <!-- KARAKTER TOMMI 3D-CHIBI ARTSTYLE (BESAR, LUCU, MULTI-ARTIKULASI 60FPS) -->
+      <svg id="tommiSvg" class="h-full w-full max-w-[540px] max-h-[55vh] drop-shadow-[0_24px_38px_rgba(0,0,0,0.58)]" viewBox="0 0 400 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Shading 3D Glossy Putih Porselen -->
+          <radialGradient id="chibiWhite3D" cx="35%" cy="25%" r="72%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="55%" stop-color="#f1f5f9" />
+            <stop offset="88%" stop-color="#cbd5e1" />
+            <stop offset="100%" stop-color="#94a3b8" />
+          </radialGradient>
+
+          <!-- Shading 3D Biru Navy Keimigrasian -->
+          <linearGradient id="chibiNavy3D" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#2563eb" />
+            <stop offset="40%" stop-color="#172f66" />
+            <stop offset="100%" stop-color="#091530" />
+          </linearGradient>
+
+          <!-- Kaca Visor Wajah Dalam -->
+          <radialGradient id="visorGlass3D" cx="50%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#172c52" />
+            <stop offset="65%" stop-color="#0a162e" />
+            <stop offset="100%" stop-color="#040914" />
+          </radialGradient>
+
+          <!-- Aksen Emas Kebesaran -->
+          <linearGradient id="goldRich3D" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="50%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+
+          <!-- Cahaya Cyan Futuristik -->
+          <linearGradient id="cyanNeon3D" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="50%" stop-color="#22d3ee" />
+            <stop offset="100%" stop-color="#34d399" />
+          </linearGradient>
+
+          <!-- Cahaya Podium Lantai -->
+          <radialGradient id="floorGlow3D" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(56, 189, 248, 0.55)" />
+            <stop offset="65%" stop-color="rgba(56, 189, 248, 0.16)" />
+            <stop offset="100%" stop-color="rgba(56, 189, 248, 0)" />
+          </radialGradient>
+        </defs>
+
+        <!-- Bayangan & Podium Cahaya Lantai -->
+        <ellipse id="floorGlowEllipse" cx="200" cy="396" rx="115" ry="16" fill="url(#floorGlow3D)" />
+        <ellipse cx="200" cy="396" rx="74" ry="8" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.5" fill="none" />
+
+        <!-- GRUP UTAMA TUBUH TOMMI (BERGERAK MELAYANG & SQUASH-STRETCH 60FPS) -->
+        <g id="rigBodyRoot" style="transform-origin: 200px 260px;">
+
+          <!-- 1. SEPASANG KAKI CHIBI MENGAYUN LEMBUT -->
+          <g id="rigLeftLeg" style="transform-origin: 226px 334px;">
+            <rect x="212" y="330" width="28" height="44" rx="14" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="2" />
+            <path d="M208 364 C208 354, 246 354, 246 368 C246 376, 208 376, 208 368 Z" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="1.5" />
+          </g>
+          <g id="rigRightLeg" style="transform-origin: 174px 334px;">
+            <rect x="160" y="330" width="28" height="44" rx="14" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="2" />
+            <path d="M154 364 C154 354, 192 354, 192 368 C192 376, 154 376, 154 368 Z" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="1.5" />
+          </g>
+
+          <!-- 2. LENGAN KIRI MULTI-SENDI (BAHU -> SIKU -> PERGELANGAN & GESTUR TANGAN LELUASA) -->
+          <g id="rigLeftUpperArm" style="transform-origin: 264px 244px;" onclick="event.stopPropagation(); handleMascotTouch('wave')">
+            <!-- Sendi Bahu Kiri -->
+            <circle cx="264" cy="244" r="16" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="1.5" />
+            <!-- Lengan Atas Kiri -->
+            <rect x="252" y="242" width="24" height="38" rx="12" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+            <!-- Sendi Siku & Lengan Bawah Kiri -->
+            <g id="rigLeftForearm" style="transform-origin: 264px 276px;">
+              <circle cx="264" cy="276" r="11" fill="url(#chibiNavy3D)" />
+              <rect x="253" y="274" width="22" height="34" rx="11" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+              <!-- Pergelangan & Gestur Tangan Kiri -->
+              <g id="rigLeftHand" style="transform-origin: 264px 306px;">
+                <!-- Gestur A: Tangan Rileks / Melambai Lucu -->
+                <g id="handLeftOpen">
+                  <circle cx="264" cy="314" r="14" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <ellipse cx="251" cy="310" rx="5.5" ry="4" transform="rotate(-25 251 310)" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.5" />
+                </g>
+                <!-- Gestur B: Menunjuk / Memindai Hologram -->
+                <g id="handLeftPoint" class="hidden">
+                  <circle cx="264" cy="313" r="13" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <rect x="260" y="316" width="8" height="17" rx="4" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.5" />
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- 3. BADAN / TORSO CHIBI BUNDAR & FUTURISTIK -->
+          <g id="rigTorso">
+            <path d="M134 228 C134 210, 266 210, 266 228 L272 300 C272 330, 242 342, 200 342 C158 342, 128 330, 128 300 Z" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Kerah Armor Navy & Lis Emas -->
+            <path d="M150 220 Q200 236 250 220" stroke="url(#chibiNavy3D)" stroke-width="9" stroke-linecap="round" fill="none" />
+            <path d="M156 223 Q200 237 244 223" stroke="url(#goldRich3D)" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+            <!-- LENCANA DIGITAL DADA: IMIGRASI ROKAN HILIR -->
+            <g onclick="event.stopPropagation(); handleMascotTouch('badge')">
+              <rect x="146" y="246" width="108" height="64" rx="28" fill="url(#chibiNavy3D)" stroke="url(#goldRich3D)" stroke-width="3.2" />
+              <rect x="151" y="251" width="98" height="54" rx="24" stroke="rgba(56,189,248,0.35)" stroke-width="1.2" fill="none" />
+              <text x="200" y="268" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" letter-spacing="1">IMIGRASI</text>
+              <text x="200" y="283" text-anchor="middle" fill="#4ade80" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="11.5" letter-spacing="0.5">ROKAN HILIR</text>
+              <!-- Ikon Gelembung Chat Bercahaya -->
+              <rect x="186" y="289" width="28" height="14" rx="7" fill="#ffffff" />
+              <polygon points="193,303 189,308 198,303" fill="#ffffff" />
+              <circle cx="194" cy="296" r="1.7" fill="#0f294a" />
+              <circle cx="200" cy="296" r="1.7" fill="#0f294a" />
+              <circle cx="206" cy="296" r="1.7" fill="#0f294a" />
+            </g>
+          </g>
+
+          <!-- 4. LENGAN KANAN MULTI-SENDI (BAHU -> SIKU -> PERGELANGAN & GESTUR LELUASA) -->
+          <g id="rigRightUpperArm" style="transform-origin: 136px 244px;" onclick="event.stopPropagation(); handleMascotTouch('thumb')">
+            <!-- Sendi Bahu Kanan -->
+            <circle cx="136" cy="244" r="16" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="1.5" />
+            <!-- Lengan Atas Kanan -->
+            <rect x="124" y="242" width="24" height="38" rx="12" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+            <!-- Sendi Siku & Lengan Bawah Kanan -->
+            <g id="rigRightForearm" style="transform-origin: 136px 276px;">
+              <circle cx="136" cy="276" r="11" fill="url(#chibiNavy3D)" />
+              <rect x="125" y="274" width="22" height="34" rx="11" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+              <!-- Pergelangan & Gestur Tangan Kanan (Bisa Rileks, Melambai, Sentuh Headset, atau Jempol) -->
+              <g id="rigRightHand" style="transform-origin: 136px 306px;">
+                <!-- Gestur 1: Tangan Rileks / Terbuka Natural (Default Tenang) -->
+                <g id="handRightOpen">
+                  <circle cx="136" cy="314" r="14" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <ellipse cx="149" cy="310" rx="5.5" ry="4" transform="rotate(25 149 310)" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.5" />
+                </g>
+                <!-- Gestur 2: Acung Jempol Mantap (Muncul saat Pose Semangat / Jempol) -->
+                <g id="handRightThumb" class="hidden">
+                  <rect x="123" y="302" width="26" height="24" rx="11" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <path d="M132 304 L132 287 C132 280, 143 280, 143 287 L143 304 Z" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <path d="M126 309 H134 M126 315 H134 M126 320 H134" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+                </g>
+                <!-- Gestur 3: Menunjuk / Menyapa -->
+                <g id="handRightPoint" class="hidden">
+                  <circle cx="136" cy="313" r="13" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.8" />
+                  <rect x="132" y="316" width="8" height="17" rx="4" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="1.5" />
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- 5. KEPALA & HELM BESAR CHIBI TOMMI (MIRING, MENGANGGUK, MELIRIK EKSPRESIF) -->
+          <g id="rigHead" style="transform-origin: 200px 212px;" onclick="event.stopPropagation(); handleMascotTouch('head')">
+            <!-- Antena / Bando Headset Futuristik -->
+            <path d="M90 128 C90 36, 310 36, 310 128" stroke="url(#chibiNavy3D)" stroke-width="16" stroke-linecap="round" fill="none" />
+            <path d="M110 92 C140 50, 260 50, 290 92" stroke="url(#cyanNeon3D)" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75" />
+
+            <!-- Kubah Helm Putih Besar & Mengkilap -->
+            <rect x="96" y="54" width="208" height="168" rx="80" fill="url(#chibiWhite3D)" stroke="#cbd5e1" stroke-width="2.2" />
+            <!-- Kilau Cahaya Atas Helm -->
+            <ellipse cx="165" cy="70" rx="34" ry="8" fill="#ffffff" opacity="0.75" transform="rotate(-8 165 70)" />
+
+            <!-- Ornamen Emas Dahi -->
+            <path d="M132 84 Q146 72 160 80" stroke="url(#goldRich3D)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+            <path d="M268 84 Q254 72 240 80" stroke="url(#goldRich3D)" stroke-width="4.2" stroke-linecap="round" fill="none" />
+
+            <!-- Tulisan TOMMI di Dahi Helm -->
+            <text x="200" y="86" text-anchor="middle" fill="#0f2447" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="21" letter-spacing="1.5">TOMMI</text>
+
+            <!-- Bingkai & Layar Visor Wajah Ekspresif -->
+            <rect x="116" y="96" width="168" height="110" rx="52" fill="url(#visorGlass3D)" stroke="#38bdf8" stroke-width="3" />
+            <path d="M138 107 Q200 99 262 107" stroke="rgba(255,255,255,0.28)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+            <!-- GRUP MATA DIGITAL (MELIRIK DINAMIS KE KIRI / KANAN / ATAS) -->
+            <g id="rigEyesContainer">
+              <!-- 1. Mata Senyum Melengkung Manis -->
+              <g id="eyesHappy">
+                <path d="M146 146 Q163 124 180 146" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" fill="none" />
+                <path d="M220 146 Q237 124 254 146" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" fill="none" />
+              </g>
+              <!-- 2. Mata Berkedip -->
+              <g id="eyesBlink" class="hidden">
+                <path d="M146 142 L180 142" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+                <path d="M220 142 L254 142" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+              </g>
+              <!-- 3. Mata Besar Bulat Berbinar (Kawaii / Antusias) -->
+              <g id="eyesBigCute" class="hidden">
+                <circle cx="163" cy="140" r="15" fill="#38bdf8" />
+                <circle cx="163" cy="140" r="9" fill="#0284c7" />
+                <circle cx="158" cy="134" r="5" fill="#ffffff" />
+                <circle cx="168" cy="145" r="2.2" fill="#ffffff" />
+
+                <circle cx="237" cy="140" r="15" fill="#38bdf8" />
+                <circle cx="237" cy="140" r="9" fill="#0284c7" />
+                <circle cx="232" cy="134" r="5" fill="#ffffff" />
+                <circle cx="242" cy="145" r="2.2" fill="#ffffff" />
+              </g>
+              <!-- 4. Mata Mengedip Sebelah (Playful Wink) -->
+              <g id="eyesWink" class="hidden">
+                <path d="M146 145 Q163 125 180 145" stroke="#4ade80" stroke-width="8" stroke-linecap="round" fill="none" />
+                <circle cx="237" cy="140" r="14" fill="#4ade80" />
+                <circle cx="232" cy="134" r="4.8" fill="#ffffff" />
+              </g>
+              <!-- 5. Mata Berpikir / Memindai Data -->
+              <g id="eyesScan" class="hidden">
+                <rect x="146" y="133" width="34" height="14" rx="7" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2.5" />
+                <circle cx="163" cy="140" r="5" fill="#fde047" />
+                <rect x="220" y="133" width="34" height="14" rx="7" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2.5" />
+                <circle cx="237" cy="140" r="5" fill="#fde047" />
+              </g>
+              <!-- 6. Mata Bintang Bahagia (Excited) -->
+              <g id="eyesStar" class="hidden">
+                <path d="M163 124 L167 135 L179 139 L167 143 L163 154 L159 143 L147 139 L159 135 Z" fill="#fde047" />
+                <path d="M237 124 L241 135 L253 139 L241 143 L237 154 L233 143 L221 139 L233 135 Z" fill="#fde047" />
+              </g>
+            </g>
+
+            <!-- Pipi Merona Gemas -->
+            <ellipse cx="140" cy="164" rx="10" ry="5.5" fill="rgba(244, 114, 182, 0.42)" />
+            <ellipse cx="260" cy="164" rx="10" ry="5.5" fill="rgba(244, 114, 182, 0.42)" />
+
+            <!-- Mulut Digital Ekspresif -->
+            <path id="mouthSmile" d="M182 169 Q200 185 218 169" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" fill="none" />
+            <path id="mouthCatSmile" class="hidden" d="M180 168 Q190 180 200 170 Q210 180 220 168" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" fill="none" />
+            <ellipse id="mouthTalkOpen" class="hidden" cx="200" cy="174" rx="14" ry="10" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3" />
+            <ellipse id="mouthTalkWide" class="hidden" cx="200" cy="174" rx="18" ry="13" fill="#4ade80" stroke="#ffffff" stroke-width="3" />
+
+            <!-- Earcups Headset Bercahaya -->
+            <rect x="74" y="114" width="26" height="60" rx="13" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="2" />
+            <rect x="80" y="126" width="6" height="36" rx="3" fill="#22d3ee" />
+            <rect x="300" y="114" width="26" height="60" rx="13" fill="url(#chibiNavy3D)" stroke="#38bdf8" stroke-width="2" />
+            <rect x="314" y="126" width="6" height="36" rx="3" fill="#22d3ee" />
+
+            <!-- Mikrofon Boom Headset -->
+            <path d="M87 166 Q104 186 146 180" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <circle id="boomMicTip" cx="149" cy="179" r="5.5" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.6" />
+          </g>
+
+          <!-- 6. PROPERTI HOLOGRAM AKTIVITAS (TRANSISI FADE & SCALE SMOOTH) -->
+          <!-- Prop A: Hologram E-Paspor & Bola Dunia -->
+          <g id="propPassportHolo" class="holo-smooth-wrap holo-state-off">
+            <g class="holo-prop-float">
+              <rect x="292" y="192" width="88" height="64" rx="14" fill="rgba(14, 165, 233, 0.24)" stroke="#38bdf8" stroke-width="2" />
+              <!-- Sampul Paspor Elektronik -->
+              <rect x="302" y="204" width="30" height="40" rx="5" fill="rgba(30, 58, 138, 0.85)" stroke="#fbbf24" stroke-width="1.5" />
+              <circle cx="317" cy="220" r="7" stroke="#fbbf24" stroke-width="1.3" fill="none" />
+              <rect x="311" y="232" width="12" height="5" rx="1.5" stroke="#fbbf24" stroke-width="1.2" fill="none" />
+              <!-- Garis Data Biometrik -->
+              <line x1="340" y1="210" x2="370" y2="210" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="340" y1="220" x2="365" y2="220" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="340" y1="230" x2="368" y2="230" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="340" y1="240" x2="360" y2="240" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Garis Laser Pemindai -->
+              <line x1="296" y1="202" x2="376" y2="202" stroke="#4ade80" stroke-width="2" class="scanner-beam" />
+            </g>
+          </g>
+
+          <!-- Prop B: Not Musik & Gelombang Irama (Saat Goyang Musik) -->
+          <g id="propMusicNotes" class="holo-smooth-wrap holo-state-off">
+            <g class="holo-prop-float">
+              <text x="34" y="108" fill="#fde047" font-size="24" font-weight="bold">♪</text>
+              <text x="20" y="146" fill="#38bdf8" font-size="20" font-weight="bold">♫</text>
+              <text x="344" y="114" fill="#4ade80" font-size="22" font-weight="bold">♬</text>
+            </g>
+          </g>
+
+          <!-- Prop C: Lentera Bagansiapiapi & Kilau Bintang (Saat Aktivitas Budaya / Sapa) -->
+          <g id="propLanternSparkle" class="holo-smooth-wrap holo-state-off">
+            <g class="holo-prop-float">
+              <!-- Lentera Futuristik Khas Bagansiapiapi -->
+              <line x1="336" y1="154" x2="336" y2="174" stroke="#fbbf24" stroke-width="2" />
+              <ellipse cx="336" cy="196" rx="22" ry="24" fill="rgba(244, 63, 94, 0.35)" stroke="#fbbf24" stroke-width="2.2" />
+              <ellipse cx="336" cy="196" rx="11" ry="24" stroke="rgba(253, 224, 71, 0.55)" stroke-width="1.3" fill="none" />
+              <rect x="326" y="170" width="20" height="5" rx="2" fill="#fbbf24" />
+              <rect x="326" y="218" width="20" height="5" rx="2" fill="#fbbf24" />
+              <line x1="336" y1="223" x2="336" y2="236" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+          </g>
+
+        </g>
+      </svg>
+    </div>
+
+    <!-- ZONA B: AREA SUBTITLE TERPISAH DI BAWAH KAKI TOMMI (DIJAMIN TIDAK MENUTUPI MASKOT) -->
+    <section id="subtitleDock" class="shrink-0 w-full max-w-2xl mx-auto px-4 pb-2">
+      <div class="bg-slate-900/75 backdrop-blur-xl rounded-3xl border border-white/15 shadow-2xl px-4 py-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold tracking-wide text-amber-300">TOMMI</span>
+            <div id="speakingWaveBars" class="hidden flex items-center gap-1 h-3">
+              <span class="w-1 bg-emerald-400 rounded-full wave-bar" style="animation-delay: 0s"></span>
+              <span class="w-1 bg-amber-300 rounded-full wave-bar" style="animation-delay: 0.15s"></span>
+              <span class="w-1 bg-sky-300 rounded-full wave-bar" style="animation-delay: 0.3s"></span>
+              <span class="w-1 bg-emerald-400 rounded-full wave-bar" style="animation-delay: 0.45s"></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="replayLastSpeech()" title="Putar Ulang Suara"
+              class="px-2.5 py-0.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-sky-200 transition active:scale-95">
+              🔊 Ulangi
+            </button>
+            <button onclick="toggleChatExpand()" id="btnExpandChat" title="Perluas/Ringkas Teks"
+              class="px-2.5 py-0.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-slate-300 transition active:scale-95">
+              ⤢ Luaskan
+            </button>
+          </div>
+        </div>
+
+        <!-- Kotak Teks Subtitle Ringkas (Terpisah di bawah panggung maskot) -->
+        <div id="chatMessagesList" class="thin-scroll overflow-y-auto max-h-[12vh] space-y-2 pr-1 text-xs sm:text-sm leading-relaxed text-slate-100 transition-all duration-300">
+          <div class="text-slate-100">
+            Halo! Selamat datang di <strong class="text-amber-300">Kantor Imigrasi Rokan Hilir</strong>. Tekan tombol mikrofon untuk berbicara atau ketik pertanyaan Anda seputar paspor, visa, dan izin tinggal.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA C: DOCK INPUT BAWAH (VOICE COMMAND & KOLOM KETIK) -->
+    <footer class="shrink-0 w-full max-w-2xl mx-auto px-4 pb-3">
+      <div id="voiceListeningBanner" class="hidden mb-2 px-4 py-2 rounded-2xl bg-emerald-950/90 border border-emerald-400/50 backdrop-blur-md flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping flex-shrink-0"></span>
+          <span id="liveVoiceTranscript" class="text-xs sm:text-sm font-semibold text-emerald-200 truncate">Mendengarkan suara Anda...</span>
+        </div>
+        <button type="button" onclick="stopVoiceRecognition()" class="text-xs font-bold text-rose-200 bg-rose-500/20 px-2.5 py-1 rounded-xl flex-shrink-0">Batal</button>
+      </div>
+
+      <form id="askForm" onsubmit="handleFormSubmit(event)" class="flex items-center gap-2.5">
+        <button type="button" id="btnMicCommand" onclick="toggleVoiceRecognition()" title="Bicara dengan TOMMI"
+          class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-[0_8px_25px_rgba(16,185,129,0.4)] flex items-center justify-center flex-shrink-0 transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+        </button>
+
+        <input type="text" id="userQuestionInput" autocomplete="off"
+          placeholder="Ketik pertanyaan atau tekan mikrofon..."
+          class="flex-1 h-14 px-4 rounded-2xl bg-white/12 backdrop-blur-xl border border-white/20 focus:border-amber-400 focus:bg-slate-900/85 text-sm sm:text-base text-white placeholder-slate-300/75 focus:outline-none transition shadow-lg" />
+
+        <button type="submit" id="btnSendQuestion" title="Kirim Pertanyaan"
+          class="w-14 h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shadow-[0_8px_25px_rgba(251,191,36,0.35)] flex items-center justify-center flex-shrink-0 transition active:scale-95">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <!-- ==================== 4. MODAL PIN PETUGAS ==================== -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-amber-300">Akses Petugas Kantor Imigrasi</h3>
+        <button onclick="closeModal('adminPinModal')" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4">Masukkan PIN petugas untuk mengatur model suara alami, API Key AI, atau memperbarui dasar hukum.</p>
+      <input type="password" id="adminPinInput" maxlength="8" inputmode="numeric" placeholder="PIN (Default: 2026)"
+        class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-white/20 text-center text-lg font-bold tracking-widest text-white focus:border-amber-400 focus:outline-none mb-2" />
+      <p id="pinErrorMsg" class="hidden text-xs font-semibold text-rose-400 mb-3 text-center">PIN tidak sesuai.</p>
+      <button onclick="verifyAdminPin()" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition">
+        Buka Pengaturan
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. MODAL PENGATURAN SUARA NATURAL, AI & REGULASI ==================== -->
+  <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 text-slate-100 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-white/15 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-950 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-300">Pengaturan TOMMI — Kantor Imigrasi Rokan Hilir</h3>
+          <p class="text-xs text-slate-400">Kustomisasi Model Suara Natural, Kecerdasan Buatan & Basis Data Regulasi</p>
+        </div>
+        <button onclick="closeModal('adminDashboardModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto thin-scroll space-y-5 text-xs sm:text-sm">
+        <div class="bg-white/[0.04] rounded-2xl p-4 border border-white/10 space-y-3">
+          <h4 class="font-extrabold text-emerald-300">1. Kustomisasi Model Suara TOMMI (Agar Tidak Robotik)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Mesin Suara Utama:</label>
+              <select id="voiceEngineSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white text-xs">
+                <option value="gemini_neural">Gemini Neural Voice (Paling Alami / Manusiawi)</option>
+                <option value="browser_tuned">Suara Perangkat Android (Offline / Hemat Kuota)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Karakter Suara Gemini Neural:</label>
+              <select id="geminiVoicePersonaSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white text-xs">
+                <option value="Puck">Puck — Ramah, Ceria & Energik (Rekomendasi Maskot)</option>
+                <option value="Zephyr">Zephyr — Cerah, Bersahabat & Jelas</option>
+                <option value="Sulafat">Sulafat — Hangat, Sopan & Menenangkan</option>
+                <option value="Aoede">Aoede — Santai, Natural & Ringan</option>
+                <option value="Kore">Kore — Tegas, Formal & Berwibawa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Nada Suara (Pitch)</span>
+                <span id="pitchValueLabel">1.05</span>
+              </div>
+              <input type="range" id="voicePitchRange" min="0.8" max="1.35" step="0.05" value="1.05"
+                oninput="document.getElementById('pitchValueLabel').textContent = this.value"
+                class="w-full accent-amber-400" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Kecepatan Bicara</span>
+                <span id="rateValueLabel">1.00</span>
+              </div>
+              <input type="range" id="voiceRateRange" min="0.8" max="1.25" step="0.05" value="1.00"
+                oninput="document.getElementById('rateValueLabel').textContent = this.value"
+                class="w-full accent-emerald-400" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="testCustomVoice()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-xs">
+              🔊 Tes Suara TOMMI Sekarang
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.04] rounded-2xl p-4 border border-white/10 space-y-3">
+          <h4 class="font-extrabold text-amber-300">2. API Key Gemini Gratis & Auto-Reset Layar</h4>
+          <input type="password" id="geminiApiKeyInput" placeholder="Tempel API Key dari aistudio.google.com (AIzaSy...)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white text-xs focus:outline-none focus:border-amber-400" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Auto-Reset Layar Idle:</label>
+              <select id="idleTimeoutSelect" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs">
+                <option value="60">1 Menit</option>
+                <option value="120" selected>2 Menit</option>
+                <option value="300">5 Menit</option>
+                <option value="0">Nonaktif</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Ganti PIN Petugas:</label>
+              <input type="text" id="newPinInput" maxlength="8" placeholder="2026"
+                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs text-center font-bold" />
+            </div>
+          </div>
+          <button type="button" onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm">
+            Simpan Semua Pengaturan
+          </button>
+        </div>
+
+        <div class="bg-white/[0.04] rounded-2xl p-4 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-extrabold text-cyan-300">3. Kamera Penglihatan AI & Pelacakan Mata (Eye-Tracking)</h4>
+            <button type="button" id="btnAdminCamControl" onclick="toggleKioskCamera()"
+              class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-xs">
+              Aktifkan Kamera
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Pelacakan arah pandang mata berjalan 100% lokal di perangkat tanpa merekam video. Gambar hanya dikirim ke Gemini Vision saat pengunjung mengajukan pertanyaan sementara kamera aktif.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-white/15 aspect-video flex items-center justify-center">
+              <canvas id="adminCameraPreviewCanvas" width="240" height="135" class="w-full h-full object-cover"></canvas>
+              <span id="adminCamPlaceholderText" class="absolute text-[11px] text-slate-400 px-3 text-center">
+                Kamera belum aktif. Ketuk "Aktifkan Kamera" untuk kalibrasi.
+              </span>
+            </div>
+            <div class="space-y-2.5">
+              <div>
+                <div class="flex justify-between text-xs text-slate-300 mb-1">
+                  <span>Sensitivitas Gerak Mata</span>
+                  <span id="motionSensLabel">28</span>
+                </div>
+                <input type="range" id="motionSensitivityRange" min="12" max="55" step="1" value="28"
+                  oninput="motionThreshold = parseInt(this.value, 10); document.getElementById('motionSensLabel').textContent = this.value;"
+                  class="w-full accent-cyan-400" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                <input type="checkbox" id="autoStartCamCheckbox" class="w-4 h-4 rounded accent-cyan-400" />
+                <span>Nyalakan kamera otomatis saat kiosk dibuka</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.04] rounded-2xl p-4 border border-white/10 space-y-3">
+          <h4 class="font-extrabold text-sky-300">4. Tambah / Update Dasar Hukum Keimigrasian</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="regNumberInput" placeholder="Nomor Peraturan (cth: Permenimipas No. 15/2026)"
+              class="px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs" />
+            <input type="text" id="regTitleInput" placeholder="Judul Topik Aturan"
+              class="px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs" />
+          </div>
+          <textarea id="regContentInput" rows="3" placeholder="Ringkasan substansi aturan terbaru yang boleh disampaikan ke masyarakat..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs"></textarea>
+          <div class="flex justify-between items-center gap-2">
+            <button type="button" onclick="resetDefaultRegulations()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-semibold">
+              Reset Bawaan
+            </button>
+            <button type="button" onclick="addNewRegulation()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+              + Simpan Aturan Baru
+            </button>
+          </div>
+          <div id="adminRegulationsList" class="space-y-2 max-h-44 overflow-y-auto thin-scroll pt-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. TOAST NOTIFIKASI ==================== -->
+  <div id="toastNotification" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-amber-400/40 text-xs font-semibold backdrop-blur-md">
+    <span id="toastText">Notifikasi</span>
+  </div>
+
+  <!-- ==================== 7. JAVASCRIPT ENGINE (60FPS LIVING RIG + REACTIVE SCENES + AI) ==================== -->
+  <script>
+    // =========================================================================
+    // A. BASIS DATA REGULASI KEIMIGRASIAN (KANTOR IMIGRASI ROKAN HILIR)
+    // =========================================================================
+    const DEFAULT_REGULATIONS = [
+      {
+        id: "reg-paspor-elektronik",
+        number: "Kebijakan Paspor RI Terbaru (2025/2026)",
+        title: "Paspor Biasa Elektronik (E-Paspor) 5 & 10 Tahun",
+        content: "Pelayanan paspor RI menggunakan Paspor Biasa Elektronik (E-Paspor) masa berlaku 5 tahun (tarif PNBP Rp 650.000) dan 10 tahun (tarif PNBP Rp 950.000, khusus WNI berusia minimal 17 tahun atau sudah menikah dan memiliki e-KTP). Paspor biasa non-elektronik sudah tidak diterbitkan lagi. Layanan percepatan selesai hari yang sama dikenakan tarif PNBP Rp 1.000.000 di luar biaya buku paspor. Biaya beban penggantian paspor hilang Rp 1.000.000 dan paspor rusak Rp 500.000 (Rp 0 jika akibat bencana alam/keadaan kahar). Pendaftaran dilakukan via aplikasi M-Paspor, kecuali kelompok rentan/prioritas (lansia ≥60 tahun, balita, ibu hamil, disabilitas, dan pemohon sakit)."
+      },
+      {
+        id: "reg-lancang-kuning",
+        number: "Inovasi Layanan Kantor Imigrasi Rokan Hilir",
+        title: "Layanan Jemput Bola Paspor Sakit 'Lancang Kuning'",
+        content: "Kantor Imigrasi Rokan Hilir menyediakan layanan jemput bola 'Lancang Kuning' bagi pemohon paspor yang sedang sakit keras atau dirawat di rumah/rumah sakit di wilayah Kabupaten Rokan Hilir sehingga tidak memungkinkan datang ke kantor. Keluarga pemohon dapat menghubungi WhatsApp resmi 0811-7681-900 dengan melampirkan surat keterangan dokter/rumah sakit serta identitas pemohon (e-KTP, KK, Akta Lahir/Ijazah/Buku Nikah)."
+      },
+      {
+        id: "reg-profil-kantor",
+        number: "Kepmenimipas No. M.IP-30.OT.01.03 Tahun 2026 & Permenimipas No. 4 Tahun 2026",
+        title: "Identitas Resmi, Alamat, Jam Layanan & Kontak Kantor Imigrasi Rokan Hilir",
+        content: "Kantor Imigrasi Rokan Hilir berada di bawah Kementerian Imigrasi dan Pemasyarakatan RI (Kanwil Ditjen Imigrasi Riau). Alamat: Jl. Gedung Nasional No. 78, Bagan Barat, Kec. Bangko, Bagansiapiapi, Kab. Rokan Hilir 28912. Jam pelayanan publik: Senin hingga Kamis pukul 07.30–16.00 WIB (istirahat 12.00–13.00 WIB) dan Jumat pukul 07.30–16.30 WIB (istirahat 11.30–13.00 WIB). Kontak resmi: WhatsApp TOMMI 0811-7681-900, Telepon (0767) 21472, Email kanim_bagansiapiapi@imigrasi.go.id, dan SP4N-LAPOR!."
+      },
+      {
+        id: "reg-bvk-2026",
+        number: "Permenimipas Nomor 10 Tahun 2026",
+        title: "Penambahan Daftar Subjek Bebas Visa Kunjungan Terbaru",
+        content: "Berdasarkan Permenimipas Nomor 10 Tahun 2026 (berlaku sejak 9 Juli 2026), pemerintah menambahkan 6 subjek baru penerima Bebas Visa Kunjungan ke Indonesia: Republik Turki, Republik Federasi Brasil, Republik Peru, SAR Makau RRT, Republik Kazakhstan, dan Republik Belarus, melengkapi negara anggota ASEAN serta daftar pada Perpres Nomor 95 Tahun 2024."
+      },
+      {
+        id: "reg-kpp-apec",
+        number: "Permenimipas Nomor 4 Tahun 2025",
+        title: "Kartu Perjalanan Pebisnis APEC (KPP APEC / ABTC)",
+        content: "Sesuai Permenimipas Nomor 4 Tahun 2025, KPP APEC berlaku paling lama 5 tahun bagi WNI pebisnis (pemegang saham, direksi, atau komisaris Perseroan dengan bukti saldo 3 bulan terakhir minimal Rp 1.000.000.000, paspor berlaku minimal 24 bulan, NIB, akta perusahaan, dan rekomendasi organisasi pengusaha) serta pejabat pemerintahan tertentu."
+      },
+      {
+        id: "reg-visa-itk-itas",
+        number: "Permenkumham No. 11 Tahun 2024 & UU No. 63 Tahun 2024",
+        title: "Visa, Perpanjangan Izin Tinggal Kunjungan, ITAS, ITAP & Golden Visa",
+        content: "Sesuai Permenkumham No. 11 Tahun 2024 jo. UU No. 63 Tahun 2024: Perpanjangan Izin Tinggal Kunjungan (ITK) dari VoA diberikan 1x maks. 30 hari (total 60 hari); ITK dari Visa kunjungan 1x/beberapa kali perjalanan diperpanjang maks. 60 hari per kali hingga total 180 hari. ITAS/ITAP mencakup tenaga kerja ahli, investor/Golden Visa (2, 5, dan 10 tahun), penyatuan keluarga, repatriasi, dan Rumah Kedua. Masa berlaku Izin Masuk Kembali pemegang ITAP kini disesuaikan sama dengan masa berlaku ITAP."
+      },
+      {
+        id: "reg-pengawasan-penjamin",
+        number: "Permenimipas Nomor 2 Tahun 2025",
+        title: "Kewajiban Penjamin Orang Asing & Pengawasan Keimigrasian",
+        content: "Berdasarkan Permenimipas Nomor 2 Tahun 2025 (Pasal 33–34), Penjamin pemegang ITAS/ITAP bertanggung jawab atas keberadaan dan kegiatan Orang Asing yang dijaminnya, serta wajib melaporkan perubahan identitas, status sipil, pekerjaan, atau alamat kepada Kepala Kantor Imigrasi Rokan Hilir."
+      },
+      {
+        id: "reg-cegah-tangkal",
+        number: "Permenimipas Nomor 13 Tahun 2025 jo. Permenimipas Nomor 1 Tahun 2026",
+        title: "Ketentuan Umum Jangka Waktu Pencegahan & Penangkalan",
+        content: "Sesuai Permenimipas No. 13 Tahun 2025 jo. No. 1 Tahun 2026: Pencegahan berlaku paling lama 6 bulan dan dapat diperpanjang paling lama 6 bulan. Penangkalan bagi Orang Asing berlaku 5 tahun (deportasi/overstay tidak bayar biaya beban), 10 tahun, atau seumur hidup (ancaman keamanan negara, terorisme, narkotika, perdagangan orang, paspor palsu). Keberatan administratif dapat diajukan kepada Dirjen Imigrasi paling lama 21 hari kerja."
+      },
+      {
+        id: "reg-anti-tppo",
+        number: "Program Desa Binaan Imigrasi & PIMPASA",
+        title: "Pencegahan TPPO & Pekerja Migran Indonesia (PMI) Non-Prosedural",
+        content: "Kantor Imigrasi Rokan Hilir menjalankan program Desa Binaan Imigrasi dan PIMPASA untuk mencegah TPPO dan PMI non-prosedural di wilayah pesisir Rokan Hilir. Masyarakat diimbau tidak berangkat bekerja ke luar negeri melalui jalur tidak resmi atau menggunakan visa wisata, melainkan melalui prosedur resmi Disnaker/BP2MI dengan Paspor RI sah dan Visa Kerja."
+      }
+    ];
+
+    // =========================================================================
+    // B. STATE APLIKASI & SUARA NATURAL
+    // =========================================================================
+    const STORAGE_KEYS = {
+      REGULATIONS: "tommi_rohil_regs_v3",
+      API_KEY: "tommi_rohil_key_v3",
+      ADMIN_PIN: "tommi_rohil_pin_v3",
+      IDLE_SEC: "tommi_rohil_idle_v3",
+      VOICE_ENGINE: "tommi_rohil_vengine_v3",
+      VOICE_PERSONA: "tommi_rohil_vpersona_v3",
+      VOICE_PITCH: "tommi_rohil_vpitch_v3",
+      VOICE_RATE: "tommi_rohil_vrate_v3",
+      CAM_AUTO: "tommi_rohil_camauto_v3",
+      MOTION_SENS: "tommi_rohil_motionsens_v3"
+    };
+
+    let regulations = [];
+    let geminiApiKey = "";
+    let adminPin = "2026";
+    let idleTimeoutSeconds = 120;
+    let voiceEngine = "gemini_neural";
+    let geminiVoicePersona = "Puck";
+    let browserVoicePitch = 1.05;
+    let browserVoiceRate = 1.00;
+    let autoStartCamera = false;
+    let motionThreshold = 28;
+
+    let voiceEnabled = true;
+    let isListening = false;
+    let isSpeaking = false;
+    let isChatExpanded = false;
+    let lastSpokenText = "Halo! Selamat datang di Kantor Imigrasi Rokan Hilir. Tekan tombol mikrofon untuk berbicara atau ketik pertanyaan Anda seputar paspor, visa, dan izin tinggal.";
+
+    let lipSyncInterval = null;
+    let blinkInterval = null;
+    let activityScheduler = null;
+    let idleResetTimer = null;
+    let recognition = null;
+    let activeAudioPlayer = null;
+
+    // State Kamera & Pelacakan Gerak Pengunjung (100% Lokal di Memori Browser)
+    let isCameraActive = false;
+    let cameraStream = null;
+    let motionTrackingTimer = null;
+    let prevGrayFrame = null;
+    const visionTracker = {
+      hasTarget: false,
+      normX: 0,       // -1 (kiri layar) s.d. +1 (kanan layar)
+      normY: 0,       // -1 (atas) s.d. +1 (bawah)
+      lastSeenMs: 0,
+      lastGreetMs: 0
+    };
+
+    // State Animasi 60fps Berkelanjutan dengan Interpolasi Pegas Halus (Anti-Patah)
+    let currentActivity = "calm_stand";
+    let activityElapsed = 0; // Waktu berjalan pada pose aktif (detik)
+    let jumpImpulse = 0;     // Impuls lompatan ceria saat disentuh
+
+    // =========================================================================
+    // C. INISIALISASI KIOSK VERTIKAL
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadAppState();
+      spawnDynamicParticles("#38bdf8", "#fbbf24");
+      startLivingAnimationLoop();
+      startAutonomousActivityCycle();
+      startNaturalEyeBlink();
+      setupSpeechRecognition();
+      resetIdleTimer();
+
+      if (autoStartCamera) {
+        startKioskCamera(true);
+      }
+
+      ["click", "touchstart", "keydown"].forEach(evt => {
+        document.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
+    });
+
+    function loadAppState() {
+      try {
+        const savedRegs = localStorage.getItem(STORAGE_KEYS.REGULATIONS);
+        regulations = savedRegs ? JSON.parse(savedRegs) : [...DEFAULT_REGULATIONS];
+      } catch (e) {
+        regulations = [...DEFAULT_REGULATIONS];
+      }
+
+      geminiApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
+      adminPin = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "2026";
+      const savedIdle = localStorage.getItem(STORAGE_KEYS.IDLE_SEC);
+      idleTimeoutSeconds = savedIdle !== null ? parseInt(savedIdle, 10) : 120;
+
+      voiceEngine = localStorage.getItem(STORAGE_KEYS.VOICE_ENGINE) || "gemini_neural";
+      geminiVoicePersona = localStorage.getItem(STORAGE_KEYS.VOICE_PERSONA) || "Puck";
+      browserVoicePitch = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_PITCH) || "1.05");
+      browserVoiceRate = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_RATE) || "1.00");
+      autoStartCamera = localStorage.getItem(STORAGE_KEYS.CAM_AUTO) === "true";
+      const savedSens = localStorage.getItem(STORAGE_KEYS.MOTION_SENS);
+      motionThreshold = savedSens ? parseInt(savedSens, 10) : 28;
+    }
+
+    // =========================================================================
+    // C2. SISTEM KAMERA PENGHUBUNG AI VISION & PELACAKAN GERAK MATA REAL-TIME
+    // =========================================================================
+    async function toggleKioskCamera() {
+      if (isCameraActive) {
+        stopKioskCamera();
+        showToast("Kamera penglihatan TOMMI dimatikan.");
+      } else {
+        await startKioskCamera(false);
+      }
+    }
+
+    async function startKioskCamera(silentMode) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (!silentMode) showToast("Browser/perangkat ini tidak mendukung akses kamera.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        });
+
+        const videoEl = document.getElementById("kioskCameraVideo");
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        cameraStream = stream;
+        isCameraActive = true;
+        prevGrayFrame = null;
+        updateCameraUiIndicators(true);
+        startMotionEyeTrackingLoop();
+
+        if (!silentMode) {
+          showToast("Kamera aktif! Mata TOMMI kini mengamati sekitar & siap analisa AI.");
+        }
+      } catch (err) {
+        isCameraActive = false;
+        updateCameraUiIndicators(false);
+        if (!silentMode) {
+          showToast("Izin kamera ditolak atau kamera sedang dipakai aplikasi lain.");
+        }
+      }
+    }
+
+    function stopKioskCamera() {
+      if (motionTrackingTimer) {
+        clearInterval(motionTrackingTimer);
+        motionTrackingTimer = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      const videoEl = document.getElementById("kioskCameraVideo");
+      if (videoEl) videoEl.srcObject = null;
+      isCameraActive = false;
+      prevGrayFrame = null;
+      visionTracker.hasTarget = false;
+      updateCameraUiIndicators(false);
+    }
+
+    function updateCameraUiIndicators(active) {
+      const dot = document.getElementById("cameraStatusDot");
+      const icon = document.getElementById("cameraIconSvg");
+      const adminBtn = document.getElementById("btnAdminCamControl");
+      const placeholder = document.getElementById("adminCamPlaceholderText");
+
+      if (dot) dot.classList.toggle("hidden", !active);
+      if (icon) {
+        icon.classList.toggle("text-cyan-300", active);
+        icon.classList.toggle("text-slate-300", !active);
+      }
+      if (adminBtn) {
+        adminBtn.textContent = active ? "Matikan Kamera" : "Aktifkan Kamera";
+      }
+      if (placeholder) {
+        placeholder.classList.toggle("hidden", active);
+      }
+    }
+
+    function startMotionEyeTrackingLoop() {
+      if (motionTrackingTimer) clearInterval(motionTrackingTimer);
+
+      const videoEl = document.getElementById("kioskCameraVideo");
+      const trackCanvas = document.getElementById("motionTrackerCanvas");
+      const ctx = trackCanvas.getContext("2d", { willReadFrequently: true });
+      const w = trackCanvas.width;   // 96
+      const h = trackCanvas.height;  // 72
+
+      motionTrackingTimer = setInterval(() => {
+        if (!isCameraActive || !videoEl || videoEl.readyState < 2) return;
+
+        // Gambar frame kamera secara mirrored (seperti cermin kiosk) agar arah kiri/kanan sesuai pengunjung
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoEl, -w, 0, w, h);
+        ctx.restore();
+
+        const frameData = ctx.getImageData(0, 0, w, h).data;
+        const pixelCount = w * h;
+        const currGray = new Uint8Array(pixelCount);
+
+        for (let i = 0, p = 0; i < frameData.length; i += 4, p++) {
+          currGray[p] = (frameData[i] * 77 + frameData[i + 1] * 150 + frameData[i + 2] * 29) >> 8;
+        }
+
+        if (prevGrayFrame) {
+          let sumX = 0;
+          let sumY = 0;
+          let activeWeight = 0;
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              const diff = Math.abs(currGray[idx] - prevGrayFrame[idx]);
+              if (diff > motionThreshold) {
+                sumX += x * diff;
+                sumY += y * diff;
+                activeWeight += diff;
+              }
+            }
+          }
+
+          // Jika terdeteksi pergerakan pengunjung yang cukup jelas
+          if (activeWeight > 1800) {
+            const centerX = sumX / activeWeight;
+            const centerY = sumY / activeWeight;
+
+            // Normalisasi ke rentang [-1, 1]
+            const targetNormX = ((centerX / w) - 0.5) * 2;
+            const targetNormY = ((centerY / h) - 0.5) * 2;
+
+            visionTracker.normX += (targetNormX - visionTracker.normX) * 0.35;
+            visionTracker.normY += (targetNormY - visionTracker.normY) * 0.35;
+            visionTracker.hasTarget = true;
+            visionTracker.lastSeenMs = performance.now();
+
+            // Reaksi ekspresi penasaran halus jika ada pengunjung baru mendekat saat TOMMI sedang diam
+            const now = performance.now();
+            if (!isListening && !isSpeaking && (now - visionTracker.lastGreetMs > 18000) && activeWeight > 12000) {
+              visionTracker.lastGreetMs = now;
+              if (currentActivity === "calm_stand" || currentActivity === "calm_look_around") {
+                setEyes("bigCute");
+                setTimeout(() => {
+                  if (!isListening && !isSpeaking && currentActivity === "calm_stand") setEyes("happy");
+                }, 2200);
+              }
+            }
+          } else if (visionTracker.hasTarget && (performance.now() - visionTracker.lastSeenMs > 2800)) {
+            // Setelah 2.8 detik tidak ada gerakan, kembalikan ke lirikan alami secara bertahap
+            visionTracker.hasTarget = false;
+          }
+        }
+
+        prevGrayFrame = currGray;
+
+        // Render preview mini & titik bidik mata di Panel Petugas jika sedang terbuka
+        const adminModal = document.getElementById("adminDashboardModal");
+        if (adminModal && !adminModal.classList.contains("hidden")) {
+          const prevCanvas = document.getElementById("adminCameraPreviewCanvas");
+          if (prevCanvas) {
+            const pCtx = prevCanvas.getContext("2d");
+            const pw = prevCanvas.width;
+            const ph = prevCanvas.height;
+            pCtx.save();
+            pCtx.scale(-1, 1);
+            pCtx.drawImage(videoEl, -pw, 0, pw, ph);
+            pCtx.restore();
+
+            if (visionTracker.hasTarget) {
+              const rx = ((visionTracker.normX * 0.5) + 0.5) * pw;
+              const ry = ((visionTracker.normY * 0.5) + 0.5) * ph;
+              pCtx.strokeStyle = "#22d3ee";
+              pCtx.lineWidth = 2;
+              pCtx.beginPath();
+              pCtx.arc(rx, ry, 14, 0, Math.PI * 2);
+              pCtx.stroke();
+            }
+          }
+        }
+      }, 65); // ~15fps sangat ringan dan hemat baterai/CPU Android
+    }
+
+    function captureCameraFrameBase64() {
+      if (!isCameraActive) return null;
+      const videoEl = document.getElementById("kioskCameraVideo");
+      if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
+
+      try {
+        const capCanvas = document.getElementById("visionCaptureCanvas");
+        const maxWidth = 640;
+        const scale = Math.min(1, maxWidth / videoEl.videoWidth);
+        capCanvas.width = Math.round(videoEl.videoWidth * scale);
+        capCanvas.height = Math.round(videoEl.videoHeight * scale);
+
+        const ctx = capCanvas.getContext("2d");
+        ctx.drawImage(videoEl, 0, 0, capCanvas.width, capCanvas.height);
+
+        const dataUrl = capCanvas.toDataURL("image/jpeg", 0.78);
+        return dataUrl.split(",")[1] || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // D. LATAR BELAKANG DINAMIS YANG BERUBAH MENGIKUTI AKTIVITAS TOMMI
+    // =========================================================================
+    function switchBackgroundScene(themeKey) {
+      const layers = {
+        immigration: document.getElementById("bgLayerImmigration"),
+        bagansiapiapi: document.getElementById("bgLayerBagansiapiapi"),
+        seribukubah: document.getElementById("bgLayerSeribuKubah"),
+        active: document.getElementById("bgLayerActive")
+      };
+
+      Object.keys(layers).forEach(key => {
+        if (layers[key]) {
+          layers[key].style.opacity = key === themeKey ? "1" : "0";
+        }
+      });
+
+      if (themeKey === "bagansiapiapi") {
+        spawnDynamicParticles("#fbbf24", "#fb7185");
+      } else if (themeKey === "seribukubah") {
+        spawnDynamicParticles("#34d399", "#38bdf8");
+      } else if (themeKey === "active") {
+        spawnDynamicParticles("#22d3ee", "#4ade80");
+      } else {
+        spawnDynamicParticles("#38bdf8", "#fbbf24");
+      }
+    }
+
+    function spawnDynamicParticles(colorA, colorB) {
+      const container = document.getElementById("dynamicParticles");
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement("div");
+        p.className = "ambient-particle";
+        const size = Math.random() * 6 + 3;
+        const c = i % 2 === 0 ? colorA : colorB;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.background = `radial-gradient(circle, ${c} 0%, transparent 72%)`;
+        p.style.left = `${Math.random() * 94 + 3}%`;
+        p.style.top = `${Math.random() * 72 + 16}%`;
+        p.style.animationDuration = `${Math.random() * 6 + 5}s`;
+        p.style.animationDelay = `${Math.random() * 5}s`;
+        container.appendChild(p);
+      }
+    }
+
+    // =========================================================================
+    // E. MESIN ANIMASI 60FPS BERKELANJUTAN (TRANSISI SMOOTH + POSE DIAM & AKTIVITAS)
+    // =========================================================================
+    function setHoloPropVisibility(propId, visible) {
+      const el = document.getElementById(propId);
+      if (!el) return;
+      if (visible) {
+        el.classList.remove("holo-state-off");
+        el.classList.add("holo-state-on");
+      } else {
+        el.classList.remove("holo-state-on");
+        el.classList.add("holo-state-off");
+      }
+    }
+
+    function setHandGestures(rightGesture, leftGesture) {
+      // Gestur Tangan Kanan: 'open' | 'thumb' | 'point'
+      ["handRightOpen", "handRightThumb", "handRightPoint"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      const rMap = { open: "handRightOpen", thumb: "handRightThumb", point: "handRightPoint" };
+      document.getElementById(rMap[rightGesture] || "handRightOpen").classList.remove("hidden");
+
+      // Gestur Tangan Kiri: 'open' | 'point'
+      ["handLeftOpen", "handLeftPoint"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      const lMap = { open: "handLeftOpen", point: "handLeftPoint" };
+      document.getElementById(lMap[leftGesture] || "handLeftOpen").classList.remove("hidden");
+    }
+
+    function setActivityMode(mode) {
+      if (currentActivity === mode) return;
+      currentActivity = mode;
+      activityElapsed = 0;
+
+      // Matikan properti hologram secara halus (fade & scale out)
+      setHoloPropVisibility("propPassportHolo", false);
+      setHoloPropVisibility("propMusicNotes", false);
+      setHoloPropVisibility("propLanternSparkle", false);
+
+      const auraRing = document.getElementById("tommiAuraRing");
+      const waveBars = document.getElementById("speakingWaveBars");
+      const micTip = document.getElementById("boomMicTip");
+      if (auraRing) auraRing.classList.add("hidden");
+      if (waveBars) waveBars.classList.add("hidden");
+      if (micTip) micTip.setAttribute("fill", "#1e3a8a");
+
+      // Default tangan terbuka rileks & leluasa
+      setHandGestures("open", "open");
+
+      if (mode === "calm_stand") {
+        // Pose Diam Tenang: Berdiri anggun dengan napas lembut & tatapan ramah
+        switchBackgroundScene("immigration");
+        setEyes("happy");
+        setMouth("smile");
+      } else if (mode === "calm_look_around") {
+        // Pose Diam Mengamati Sekitar: Tenang di podium sambil melirik halus kiri-kanan
+        switchBackgroundScene("seribukubah");
+        setEyes("bigCute");
+        setMouth("smile");
+      } else if (mode === "sudden_wave") {
+        // Tiba-tiba Beraktivitas: Melambai ceria dengan kedua/satu tangan terbuka
+        switchBackgroundScene("bagansiapiapi");
+        setEyes("star");
+        setMouth("cat");
+      } else if (mode === "passport_inspect") {
+        // Aktivitas Memindai E-Paspor: Memanggil hologram paspor & menunjuk data biometrik
+        switchBackgroundScene("immigration");
+        setHoloPropVisibility("propPassportHolo", true);
+        setHandGestures("open", "point");
+        setEyes("scan");
+        setMouth("cat");
+      } else if (mode === "bagansiapiapi_lantern") {
+        // Aktivitas Lentera Bagansiapiapi & Acung Jempol Semangat
+        switchBackgroundScene("bagansiapiapi");
+        setHoloPropVisibility("propLanternSparkle", true);
+        setHandGestures("thumb", "open");
+        setEyes("wink");
+        setMouth("smile");
+      } else if (mode === "seribu_kubah_admire") {
+        // Pose Santai Berkacak Pinggang & Menyapa Hangat
+        switchBackgroundScene("seribukubah");
+        setHandGestures("open", "open");
+        setEyes("bigCute");
+        setMouth("cat");
+      } else if (mode === "headset_dj_groove") {
+        // Aktivitas Menikmati Musik di Headset dengan Tangan Kanan Mengetuk Earcup
+        switchBackgroundScene("seribukubah");
+        setHoloPropVisibility("propMusicNotes", true);
+        setHandGestures("point", "open");
+        setEyes("happy");
+        setMouth("cat");
+      } else if (mode === "cheerful_stretch") {
+        // Tiba-tiba Peregangan Ceria Mengangkat Kedua Tangan ke Atas
+        switchBackgroundScene("immigration");
+        setEyes("star");
+        setMouth("open");
+      } else if (mode === "listening") {
+        switchBackgroundScene("active");
+        const auraEl = document.getElementById("tommiAuraRing");
+        const tipEl = document.getElementById("boomMicTip");
+        if (auraEl) auraEl.classList.remove("hidden");
+        if (tipEl) tipEl.setAttribute("fill", "#10b981");
+        setHandGestures("point", "open");
+        setEyes("bigCute");
+        setMouth("smile");
+      } else if (mode === "thinking") {
+        switchBackgroundScene("immigration");
+        setHoloPropVisibility("propPassportHolo", true);
+        setHandGestures("open", "point");
+        setEyes("scan");
+        setMouth("cat");
+      } else if (mode === "speaking") {
+        switchBackgroundScene("active");
+        const barsEl = document.getElementById("speakingWaveBars");
+        if (barsEl) barsEl.classList.remove("hidden");
+        setHandGestures("open", "open");
+        setEyes("happy");
+      }
+    }
+
+    // Jadwal Alami: Bergantian antara Pose Diam Tenang & Tiba-Tiba Beraktivitas (Tidak Terlalu Sering)
+    function startAutonomousActivityCycle() {
+      if (activityScheduler) clearTimeout(activityScheduler);
+
+      // Pola bergantian: Diam Tenang -> Tiba-tiba Beraktivitas -> Diam Mengamati -> Aktivitas Berbeda
+      const sequence = [
+        { mode: "calm_stand", durationMs: 11500 },            // Diam tenang 11.5 detik
+        { mode: "sudden_wave", durationMs: 11000 },           // Tiba-tiba melambai ceria 11 detik
+        { mode: "calm_look_around", durationMs: 12000 },      // Diam mengamati sekitar 12 detik
+        { mode: "passport_inspect", durationMs: 14000 },      // Tiba-tiba cek hologram E-Paspor 14 detik
+        { mode: "calm_stand", durationMs: 11000 },            // Kembali diam tenang 11 detik
+        { mode: "bagansiapiapi_lantern", durationMs: 13500 }, // Aktivitas lentera Bagansiapiapi & jempol 13.5 detik
+        { mode: "seribu_kubah_admire", durationMs: 12500 },   // Pose santai berkacak pinggang 12.5 detik
+        { mode: "headset_dj_groove", durationMs: 13000 },     // Tiba-tiba bergoyang musik headset 13 detik
+        { mode: "calm_look_around", durationMs: 11500 },      // Diam tenang mengamati 11.5 detik
+        { mode: "cheerful_stretch", durationMs: 10500 }       // Tiba-tiba peregangan ceria 10.5 detik
+      ];
+
+      let seqIdx = 0;
+      setActivityMode(sequence[0].mode);
+
+      function scheduleNext() {
+        const currentStep = sequence[seqIdx];
+        activityScheduler = setTimeout(() => {
+          if (!isListening && !isSpeaking) {
+            seqIdx = (seqIdx + 1) % sequence.length;
+            setActivityMode(sequence[seqIdx].mode);
+          }
+          scheduleNext();
+        }, currentStep.durationMs);
+      }
+
+      scheduleNext();
+    }
+
+    // Loop Fisika 60fps dengan Critically-Damped Spring Smoothing (Setiap Sendi Bergerak Halus)
+    function startLivingAnimationLoop() {
+      const bodyRoot = document.getElementById("rigBodyRoot");
+      const head = document.getElementById("rigHead");
+      const leftUpperArm = document.getElementById("rigLeftUpperArm");
+      const leftForearm = document.getElementById("rigLeftForearm");
+      const leftHand = document.getElementById("rigLeftHand");
+      const rightUpperArm = document.getElementById("rigRightUpperArm");
+      const rightForearm = document.getElementById("rigRightForearm");
+      const rightHand = document.getElementById("rigRightHand");
+      const leftLeg = document.getElementById("rigLeftLeg");
+      const rightLeg = document.getElementById("rigRightLeg");
+      const eyesBox = document.getElementById("rigEyesContainer");
+      const floorEllipse = document.getElementById("floorGlowEllipse");
+
+      // State sendi saat ini (di-interpolasi setiap frame menuju target sehingga anti-patah)
+      const smooth = {
+        bodyY: 0,
+        bodyRot: 0,
+        squashX: 1,
+        squashY: 1,
+        headRot: 0,
+        headY: 0,
+        rShoulder: 6,
+        rElbow: -8,
+        rWrist: 0,
+        lShoulder: -6,
+        lElbow: 8,
+        lWrist: 0,
+        lLeg: 0,
+        rLeg: 0,
+        eyeX: 0,
+        eyeY: 0
+      };
+
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const t = now * 0.001;
+        activityElapsed += dt;
+
+        // Redam impuls lompatan secara halus
+        if (jumpImpulse > 0.001) {
+          jumpImpulse *= Math.pow(0.04, dt);
+        } else {
+          jumpImpulse = 0;
+        }
+
+        // Target pose setiap sendi (akan di-lerp dengan kecepatan lembut)
+        let target = {
+          bodyY: Math.sin(t * 1.6) * 3.2 - jumpImpulse * 26,
+          bodyRot: Math.sin(t * 0.9) * 0.8,
+          squashX: 1 + Math.cos(t * 1.6) * 0.012 - jumpImpulse * 0.05,
+          squashY: 1 - Math.cos(t * 1.6) * 0.012 + jumpImpulse * 0.07,
+          headRot: Math.sin(t * 1.1) * 1.8,
+          headY: Math.sin(t * 1.6 - 0.2) * 1.2,
+          rShoulder: 7 + Math.sin(t * 1.6) * 2.5,   // Tangan kanan turun rileks di samping badan
+          rElbow: -10 + Math.cos(t * 1.6) * 3,
+          rWrist: Math.sin(t * 1.4) * 3,
+          lShoulder: -7 - Math.sin(t * 1.6) * 2.5,  // Tangan kiri turun rileks di samping badan
+          lElbow: 10 - Math.cos(t * 1.6) * 3,
+          lWrist: -Math.sin(t * 1.4) * 3,
+          lLeg: 0,
+          rLeg: 0,
+          eyeX: Math.sin(t * 0.6) * 2.5,
+          eyeY: Math.cos(t * 0.8) * 1.0
+        };
+
+        // Koreografi Variatif: Pose Diam Tenang vs Aktivitas Leluasa
+        if (currentActivity === "calm_stand") {
+          // Diam berdiri tenang di podium, hanya napas halus & tatapan hangat
+          target.bodyY = Math.sin(t * 1.4) * 2.2 - jumpImpulse * 26;
+          target.bodyRot = Math.sin(t * 0.7) * 0.5;
+          target.headRot = Math.sin(t * 0.8) * 1.5;
+          target.rShoulder = 6 + Math.sin(t * 1.4) * 1.8;
+          target.rElbow = -8;
+          target.lShoulder = -6 - Math.sin(t * 1.4) * 1.8;
+          target.lElbow = 8;
+        } else if (currentActivity === "calm_look_around") {
+          // Diam di tempat, sesekali menoleh perlahan mengamati ruang pelayanan
+          const glance = Math.sin(t * 0.85);
+          target.bodyY = Math.sin(t * 1.5) * 2.5 - jumpImpulse * 26;
+          target.headRot = glance * 7.5;
+          target.eyeX = glance * 8.5;
+          target.rShoulder = 8;
+          target.rElbow = -14;
+          target.lShoulder = -8;
+          target.lElbow = 14;
+        } else if (currentActivity === "sudden_wave") {
+          // Tiba-tiba mengangkat tangan kanan tinggi & melambai leluasa ke pengunjung!
+          target.bodyY = Math.sin(t * 2.6) * 7 - jumpImpulse * 26;
+          target.bodyRot = -2.5 + Math.sin(t * 2.2) * 2;
+          target.headRot = -5 + Math.sin(t * 3.0) * 4;
+          target.rShoulder = 132 + Math.sin(t * 4.5) * 12; // Bahu kanan terangkat leluasa ke atas
+          target.rElbow = 28 + Math.sin(t * 6.5) * 22;    // Siku kanan melambai lembut
+          target.rWrist = Math.sin(t * 7.5) * 18;          // Pergelangan tangan melambai ramah
+          target.lShoulder = -14 + Math.sin(t * 2.4) * 5;  // Tangan kiri mengayun santai
+          target.lElbow = 16;
+          target.lLeg = Math.sin(t * 2.6) * 4;
+          target.rLeg = -Math.sin(t * 2.6) * 4;
+        } else if (currentActivity === "passport_inspect") {
+          // Memeriksa hologram E-Paspor: tangan kiri menunjuk data, tangan kanan menopang dagu berpikir
+          target.bodyY = Math.sin(t * 2.1) * 5 - jumpImpulse * 26;
+          target.headRot = 5 + Math.sin(t * 2.0) * 2.5;
+          target.lShoulder = -56 + Math.sin(t * 2.6) * 5;
+          target.lElbow = -28 + Math.cos(t * 3.2) * 8;
+          target.lWrist = Math.sin(t * 3.5) * 8;
+          target.rShoulder = 34;                           // Tangan kanan menekuk ke arah dagu/dada
+          target.rElbow = 82 + Math.sin(t * 2.2) * 5;
+          target.eyeX = 7 + Math.sin(t * 2.8) * 3;
+          target.eyeY = 1.5;
+        } else if (currentActivity === "bagansiapiapi_lantern") {
+          // Menyapa hangat dengan lentera Bagansiapiapi & mengacungkan jempol tangan kanan
+          target.bodyY = Math.sin(t * 2.3) * 6 - jumpImpulse * 26;
+          target.bodyRot = 2 + Math.sin(t * 1.8) * 2;
+          target.headRot = 4 + Math.sin(t * 2.4) * 3.5;
+          target.rShoulder = 46 + Math.sin(t * 2.8) * 5;   // Tangan kanan mengangkat jempol ke depan
+          target.rElbow = 58 + Math.cos(t * 2.8) * 6;
+          target.rWrist = -12;
+          target.lShoulder = -32 + Math.sin(t * 2.2) * 6;
+          target.lElbow = -18;
+        } else if (currentActivity === "seribu_kubah_admire") {
+          // Pose percaya diri: tangan kanan berkacak pinggang, tangan kiri melambai ringan
+          target.bodyY = Math.sin(t * 1.9) * 4.5 - jumpImpulse * 26;
+          target.headRot = -4 + Math.sin(t * 1.6) * 3;
+          target.rShoulder = 28;                           // Bahu kanan membuka keluar
+          target.rElbow = -52;                             // Siku kanan menekuk ke pinggang
+          target.rWrist = -25;
+          target.lShoulder = -24 + Math.sin(t * 3.2) * 12;
+          target.lElbow = -22 + Math.cos(t * 3.2) * 10;
+          target.eyeX = Math.sin(t * 1.3) * 5;
+        } else if (currentActivity === "headset_dj_groove") {
+          // Bergoyang pelan menikmati nada: tangan kanan menyentuh headset kanan, tangan kiri mengayun
+          const groove = Math.sin(t * 4.2);
+          target.bodyY = Math.abs(groove) * -6 - jumpImpulse * 26;
+          target.bodyRot = groove * 3.2;
+          target.headRot = groove * 6.5;
+          target.rShoulder = 112;                          // Bahu kanan naik ke arah earcup headset
+          target.rElbow = 64 + Math.sin(t * 8.4) * 6;      // Jari mengetuk pelan headset
+          target.lShoulder = -22 + groove * 14;
+          target.lElbow = -24 + groove * 12;
+          target.lLeg = groove * 6;
+          target.rLeg = -groove * 6;
+        } else if (currentActivity === "cheerful_stretch") {
+          // Peregangan ceria mengangkat kedua lengan tinggi ke udara dengan lembut
+          const stretchWave = Math.sin(t * 2.4);
+          target.bodyY = -8 + stretchWave * 4 - jumpImpulse * 26;
+          target.headY = -3;
+          target.headRot = stretchWave * 4;
+          target.rShoulder = 142 + stretchWave * 8;
+          target.rElbow = 16 - stretchWave * 6;
+          target.lShoulder = -142 - stretchWave * 8;
+          target.lElbow = -16 + stretchWave * 6;
+          target.eyeY = -3;
+        } else if (currentActivity === "listening") {
+          // Mendengarkan penuh perhatian: tangan kanan menyentuh headset, badan condong ramah
+          target.bodyY = Math.sin(t * 2.0) * 4 - jumpImpulse * 26;
+          target.headRot = -5 + Math.sin(t * 2.4) * 2;
+          target.rShoulder = 108;
+          target.rElbow = 62 + Math.sin(t * 3.5) * 4;
+          target.lShoulder = -12 + Math.sin(t * 2.0) * 4;
+          target.lElbow = 14;
+          target.eyeX = 0;
+          target.eyeY = -1;
+        } else if (currentActivity === "speaking") {
+          // Berbicara ekspresif: kedua lengan bergerak leluasa bergantian menjelaskan informasi
+          target.bodyY = Math.sin(t * 2.5) * 5 - jumpImpulse * 26;
+          target.headRot = Math.sin(t * 3.4) * 4.2;
+          target.rShoulder = 34 + Math.sin(t * 4.4) * 18;
+          target.rElbow = 38 + Math.cos(t * 4.8) * 18;
+          target.rWrist = Math.sin(t * 5.2) * 12;
+          target.lShoulder = -34 + Math.cos(t * 4.2) * 18;
+          target.lElbow = -38 + Math.sin(t * 4.6) * 18;
+          target.lWrist = -Math.cos(t * 5.0) * 12;
+        }
+
+        // Interpolasi halus setiap sendi (Smoothing factor ~ 4.2 => transisi ~0.7 detik yang super lembut)
+        const lerpAlpha = 1 - Math.exp(-4.2 * dt);
+
+        // Integrasi Pelacakan Gerak Pengunjung dari Kamera (Jika Aktif & Ada Pergerakan)
+        if (isCameraActive && visionTracker.hasTarget && currentActivity !== "thinking") {
+          target.eyeX = Math.max(-11, Math.min(11, visionTracker.normX * 11));
+          target.eyeY = Math.max(-5, Math.min(5, visionTracker.normY * 5));
+          target.headRot += Math.max(-6, Math.min(6, visionTracker.normX * 5.5));
+        }
+
+        for (const key in smooth) {
+          smooth[key] += (target[key] - smooth[key]) * lerpAlpha;
+        }
+
+        // Terapkan hasil interpolasi ke seluruh hierarki kerangka SVG dengan pengecekan aman
+        if (bodyRoot) bodyRoot.style.transform = `translate(0px, ${smooth.bodyY.toFixed(2)}px) rotate(${smooth.bodyRot.toFixed(2)}deg) scale(${smooth.squashX.toFixed(3)}, ${smooth.squashY.toFixed(3)})`;
+        if (head) head.style.transform = `translate(0px, ${smooth.headY.toFixed(2)}px) rotate(${smooth.headRot.toFixed(2)}deg)`;
+
+        if (rightUpperArm) rightUpperArm.style.transform = `rotate(${smooth.rShoulder.toFixed(2)}deg)`;
+        if (rightForearm) rightForearm.style.transform = `rotate(${smooth.rElbow.toFixed(2)}deg)`;
+        if (rightHand) rightHand.style.transform = `rotate(${smooth.rWrist.toFixed(2)}deg)`;
+
+        if (leftUpperArm) leftUpperArm.style.transform = `rotate(${smooth.lShoulder.toFixed(2)}deg)`;
+        if (leftForearm) leftForearm.style.transform = `rotate(${smooth.lElbow.toFixed(2)}deg)`;
+        if (leftHand) leftHand.style.transform = `rotate(${smooth.lWrist.toFixed(2)}deg)`;
+
+        if (leftLeg) leftLeg.style.transform = `rotate(${smooth.lLeg.toFixed(2)}deg)`;
+        if (rightLeg) rightLeg.style.transform = `rotate(${smooth.rLeg.toFixed(2)}deg)`;
+        if (eyesBox) eyesBox.style.transform = `translate(${smooth.eyeX.toFixed(2)}px, ${smooth.eyeY.toFixed(2)}px)`;
+
+        // Bayangan podium menyesuaikan ketinggian melayang
+        if (floorEllipse) {
+          const shadowScale = 1 - (smooth.bodyY * -0.008);
+          floorEllipse.setAttribute("rx", (115 * Math.max(0.75, Math.min(1.2, shadowScale))).toFixed(1));
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function setEyes(mode) {
+      ["eyesHappy", "eyesBlink", "eyesBigCute", "eyesWink", "eyesScan", "eyesStar"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      const map = {
+        happy: "eyesHappy",
+        blink: "eyesBlink",
+        bigCute: "eyesBigCute",
+        wink: "eyesWink",
+        scan: "eyesScan",
+        star: "eyesStar"
+      };
+      if (map[mode]) document.getElementById(map[mode]).classList.remove("hidden");
+    }
+
+    function setMouth(mode) {
+      ["mouthSmile", "mouthCatSmile", "mouthTalkOpen", "mouthTalkWide"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      if (mode === "smile") document.getElementById("mouthSmile").classList.remove("hidden");
+      if (mode === "cat") document.getElementById("mouthCatSmile").classList.remove("hidden");
+      if (mode === "open") document.getElementById("mouthTalkOpen").classList.remove("hidden");
+      if (mode === "wide") document.getElementById("mouthTalkWide").classList.remove("hidden");
+    }
+
+    function startNaturalEyeBlink() {
+      if (blinkInterval) clearInterval(blinkInterval);
+      blinkInterval = setInterval(() => {
+        if (isListening || isSpeaking) return;
+        const currentVisible = ["eyesHappy", "eyesBigCute", "eyesScan"].find(
+          id => !document.getElementById(id).classList.contains("hidden")
+        );
+        if (currentVisible) {
+          document.getElementById(currentVisible).classList.add("hidden");
+          document.getElementById("eyesBlink").classList.remove("hidden");
+          setTimeout(() => {
+            document.getElementById("eyesBlink").classList.add("hidden");
+            document.getElementById(currentVisible).classList.remove("hidden");
+          }, 150);
+        }
+      }, 3800);
+    }
+
+    function startLipSync() {
+      stopLipSync();
+      let frame = 0;
+      lipSyncInterval = setInterval(() => {
+        frame = (frame + 1) % 3;
+        if (frame === 0) setMouth("smile");
+        else if (frame === 1) setMouth("open");
+        else setMouth("wide");
+      }, 145);
+    }
+
+    function stopLipSync() {
+      if (lipSyncInterval) {
+        clearInterval(lipSyncInterval);
+        lipSyncInterval = null;
+      }
+      setMouth("smile");
+    }
+
+    function playFriendlyChime() {
+      if (!voiceEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function handleMascotTouch(part) {
+      playFriendlyChime();
+      jumpImpulse = 1.0; // Picu lompatan pegas ceria
+      setActivityMode(part === "thumb" ? "bagansiapiapi_lantern" : "sudden_wave");
+      setEyes("star");
+
+      const greetings = {
+        head: "Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Silakan tekan tombol mikrofon untuk berbicara langsung dengan saya!",
+        thumb: "Siap melayani! Pengurusan Paspor Elektronik dan layanan keimigrasian kini semakin mudah dan transparan.",
+        wave: "Selamat datang di Kantor Imigrasi Rokan Hilir! Ada informasi keimigrasian yang bisa TOMMI bantu?",
+        badge: "Saat ini pelayanan paspor menggunakan Paspor Biasa Elektronik (E-Paspor) masa berlaku 5 dan 10 tahun."
+      };
+
+      const msg = greetings[part] || greetings.head;
+      setSingleBubbleResponse(msg);
+      speakText(msg);
+    }
+
+    // =========================================================================
+    // F. SISTEM SUARA NATURAL (GEMINI NEURAL TTS + BROWSER TUNED FALLBACK)
+    // =========================================================================
+    function toggleVoiceOutput() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voiceIconOn").classList.toggle("hidden", !voiceEnabled);
+      document.getElementById("voiceIconOff").classList.toggle("hidden", voiceEnabled);
+      stopAllAudio();
+
+      if (!voiceEnabled) {
+        showToast("Suara dimatikan (Mode Teks)");
+      } else {
+        playFriendlyChime();
+        showToast("Suara TOMMI diaktifkan");
+      }
+    }
+
+    function stopAllAudio() {
+      if (activeAudioPlayer) {
+        try {
+          activeAudioPlayer.pause();
+          activeAudioPlayer = null;
+        } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      stopLipSync();
+      if (!isListening) setActivityMode("calm_stand");
+    }
+
+    async function speakText(rawText) {
+      const cleanText = rawText
+        .replace(/[*#_`~]/g, "")
+        .replace(/\[.*?\]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      lastSpokenText = cleanText;
+      stopAllAudio();
+
+      if (!voiceEnabled) {
+        isSpeaking = true;
+        setActivityMode("speaking");
+        startLipSync();
+        setTimeout(() => {
+          isSpeaking = false;
+          stopLipSync();
+          setActivityMode("calm_stand");
+        }, Math.min(2800, Math.max(1200, cleanText.length * 22)));
+        return;
+      }
+
+      if (voiceEngine === "gemini_neural") {
+        const playedNeural = await tryPlayGeminiNeuralTts(cleanText);
+        if (playedNeural) return;
+      }
+
+      playBrowserTunedTts(cleanText);
+    }
+
+    async function tryPlayGeminiNeuralTts(text) {
+      try {
+        const apiKey = geminiApiKey.trim();
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{
+            parts: [{ text: `Bacakan dengan nada ramah, hangat, ceria, dan bersahabat dalam Bahasa Indonesia: ${text}` }]
+          }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: geminiVoicePersona || "Puck" }
+              }
+            }
+          }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) return false;
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || "audio/L16;rate=24000";
+
+        if (!audioData) return false;
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcmBytes = base64ToUint8Array(audioData);
+        const pcm16 = new Int16Array(pcmBytes.buffer);
+        const wavBlob = pcm16ToWavBlob(pcm16, sampleRate);
+        const audioUrl = URL.createObjectURL(wavBlob);
+
+        const audio = new Audio(audioUrl);
+        activeAudioPlayer = audio;
+
+        audio.onplay = () => {
+          isSpeaking = true;
+          setActivityMode("speaking");
+          startLipSync();
+        };
+
+        audio.onended = () => {
+          URL.revokeObjectURL(audioUrl);
+          activeAudioPlayer = null;
+          isSpeaking = false;
+          stopLipSync();
+          setActivityMode("calm_stand");
+        };
+
+        audio.onerror = () => {
+          URL.revokeObjectURL(audioUrl);
+          activeAudioPlayer = null;
+          isSpeaking = false;
+          stopLipSync();
+          setActivityMode("calm_stand");
+        };
+
+        await audio.play();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function playBrowserTunedTts(cleanText) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = "id-ID";
+        utterance.pitch = browserVoicePitch;
+        utterance.rate = browserVoiceRate;
+
+        const voices = window.speechSynthesis.getVoices();
+        const bestIdVoice =
+          voices.find(v => v.lang.toLowerCase().includes("id") && v.name.toLowerCase().includes("google")) ||
+          voices.find(v => v.lang.toLowerCase().includes("id"));
+        if (bestIdVoice) utterance.voice = bestIdVoice;
+
+        utterance.onstart = () => {
+          isSpeaking = true;
+          setActivityMode("speaking");
+          startLipSync();
+        };
+        utterance.onend = () => {
+          isSpeaking = false;
+          stopLipSync();
+          setActivityMode("calm_stand");
+        };
+        utterance.onerror = () => {
+          isSpeaking = false;
+          stopLipSync();
+          setActivityMode("calm_stand");
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        isSpeaking = false;
+        stopLipSync();
+        setActivityMode("calm_stand");
+      }
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function pcm16ToWavBlob(pcm16Array, sampleRate) {
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcm16Array.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16Array[i], true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function replayLastSpeech() {
+      if (lastSpokenText) speakText(lastSpokenText);
+    }
+
+    // =========================================================================
+    // G. VOICE COMMAND (SPEECH-TO-TEXT BAHASA INDONESIA)
+    // =========================================================================
+    function setupSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      recognition = new SpeechRec();
+      recognition.lang = "id-ID";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        stopAllAudio();
+        setActivityMode("listening");
+        document.getElementById("voiceListeningBanner").classList.remove("hidden");
+        document.getElementById("liveVoiceTranscript").textContent = "Mendengarkan suara Anda...";
+        document.getElementById("btnMicCommand").classList.add("ring-4", "ring-rose-400");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById("liveVoiceTranscript").textContent = `"${transcript}"`;
+        document.getElementById("userQuestionInput").value = transcript;
+
+        if (event.results[event.results.length - 1].isFinal) {
+          stopVoiceRecognition();
+          if (transcript.trim().length > 1) {
+            processUserQuestion(transcript.trim());
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopVoiceRecognition();
+        if (event.error === "not-allowed") {
+          showToast("Izin mikrofon belum aktif di browser Android.");
+        } else {
+          showToast("Suara kurang jelas, silakan ulangi atau ketik pertanyaan.");
+        }
+      };
+
+      recognition.onend = () => {
+        stopVoiceRecognition();
+      };
+    }
+
+    function toggleVoiceRecognition() {
+      if (!recognition) {
+        showToast("Gunakan kolom ketik di samping untuk bertanya.");
+        document.getElementById("userQuestionInput").focus();
+        return;
+      }
+      if (isListening) {
+        stopVoiceRecognition();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          stopVoiceRecognition();
+        }
+      }
+    }
+
+    function stopVoiceRecognition() {
+      isListening = false;
+      document.getElementById("voiceListeningBanner").classList.add("hidden");
+      document.getElementById("btnMicCommand").classList.remove("ring-4", "ring-rose-400");
+      if (!isSpeaking) setActivityMode("calm_stand");
+      try {
+        if (recognition) recognition.stop();
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // H. PEMROSESAN PERTANYAAN (GEMINI AI + GUARDRAIL + REGULASI LOKAL)
+    // =========================================================================
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("userQuestionInput");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      processUserQuestion(q);
+    }
+
+    async function processUserQuestion(question) {
+      setActivityMode("thinking");
+      renderConversationExchange(question, "Sebentar ya, TOMMI sedang menyiapkan informasi keimigrasian untuk Anda...");
+
+      const confidentialCheck = checkConfidentialBoundary(question);
+      if (confidentialCheck.blocked) {
+        renderConversationExchange(question, confidentialCheck.reply);
+        speakText(confidentialCheck.reply);
+        return;
+      }
+
+      let aiResponse = null;
+      try {
+        aiResponse = await queryGeminiWithRegulations(question);
+      } catch (e) {
+        aiResponse = null;
+      }
+
+      if (aiResponse && aiResponse.answer) {
+        renderConversationExchange(question, aiResponse.answer);
+        speakText(aiResponse.answer);
+      } else {
+        const localResult = searchLocalKnowledgeBase(question);
+        renderConversationExchange(question, localResult.answer);
+        speakText(localResult.answer);
+      }
+    }
+
+    function checkConfidentialBoundary(q) {
+      const lower = q.toLowerCase();
+      const restrictedPatterns = [
+        "daftar cekal", "siapa saja yang dicekal", "nama orang dicekal", "status cekal",
+        "operasi intelijen", "produk intelijen", "metode penyadapan", "penyusupan",
+        "daftar pencarian orang", "dpo imigrasi", "data pribadi pemohon", "nik pemohon",
+        "nomor paspor orang", "tunjangan kinerja", "gaji pegawai"
+      ];
+      if (restrictedPatterns.some(p => lower.includes(p))) {
+        return {
+          blocked: true,
+          reply: "Mohon maaf, informasi mengenai produk intelijen keimigrasian, status cekal perorangan, maupun data pribadi pemohon merupakan informasi yang dikecualikan dan dilindungi undang-undang sehingga tidak dapat dipublikasikan. Silakan berkonsultasi langsung di loket pelayanan Kantor Imigrasi Rokan Hilir."
+        };
+      }
+      return { blocked: false };
+    }
+
+    async function queryGeminiWithRegulations(userQuestion) {
+      const apiKey = geminiApiKey.trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const legalContext = regulations
+        .map((r, i) => `${i + 1}. [${r.number} - ${r.title}]: ${r.content}`)
+        .join("\n");
+
+      const capturedImageBase64 = captureCameraFrameBase64();
+      const visionInstructionNote = capturedImageBase64
+        ? "\n6. KAMERA KIOSK AKTIF: Kamu menerima tangkapan layar langsung dari kamera depan kiosk. Gunakan informasi visual dari kamera HANYA jika relevan dengan pertanyaan pengunjung (misalnya mengecek kerapian/warna pakaian untuk foto paspor, melihat dokumen/benda yang ditunjukkan ke kamera, menghitung jumlah orang di depan layar, atau menyapa situasi sekitar secara ramah). Jika pertanyaan pengunjung murni tentang aturan/tarif/layanan keimigrasian, jawab langsung fokus pada regulasi tanpa bertele-tele mendeskripsikan latar belakang kamera. Tetap lindungi privasi: jangan pernah menyebut atau membaca nomor NIK/paspor sensitif secara terbuka."
+        : "";
+
+      const systemPrompt = `Anda adalah TOMMI, maskot virtual resmi Kantor Imigrasi Rokan Hilir (Kementerian Imigrasi dan Pemasyarakatan RI) yang berlokasi di Bagansiapiapi, Kabupaten Rokan Hilir.
+Kepribadian: ramah, sopan, hangat, modern, dan mudah dipahami masyarakat.
+
+ATURAN WAJIB:
+1. Gunakan basis data regulasi berikut sebagai rujukan utama:
+${legalContext}
+2. Selalu sebut nama kantor sebagai "Kantor Imigrasi Rokan Hilir".
+3. Jika membahas paspor, tegaskan bahwa pelayanan paspor menggunakan Paspor Biasa Elektronik (E-Paspor) masa berlaku 5 tahun (Rp 650.000) dan 10 tahun (Rp 950.000), serta paspor non-elektronik sudah tidak diterbitkan.
+4. Dilarang membocorkan informasi intelijen tertutup, status cekal individu, atau data pribadi pemohon.
+5. Jawab secara ringkas, jelas, dan terstruktur (maksimal 2 paragraf singkat atau 3-4 poin pendek) agar nyaman dibaca pada subtitle bawah dan enak didengar saat dibacakan.${visionInstructionNote}`;
+
+      const userParts = [{ text: userQuestion }];
+      if (capturedImageBase64) {
+        userParts.push({
+          inlineData: {
+            mimeType: "image/jpeg",
+            data: capturedImageBase64
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts: userParts }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { temperature: 0.35, maxOutputTokens: 450 }
+      };
+
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            if (attempt < delays.length && (response.status === 429 || response.status >= 500)) {
+              await new Promise(res => setTimeout(res, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          return text ? { answer: text } : null;
+        } catch (err) {
+          if (attempt < delays.length) await new Promise(res => setTimeout(res, delays[attempt]));
+          else return null;
+        }
+      }
+      return null;
+    }
+
+    function searchLocalKnowledgeBase(query) {
+      const q = query.toLowerCase();
+      const keywords = q.split(/\s+/).filter(w => w.length > 2);
+      let bestMatch = null;
+      let highestScore = 0;
+
+      regulations.forEach(reg => {
+        const haystack = `${reg.number} ${reg.title} ${reg.content}`.toLowerCase();
+        let score = 0;
+        keywords.forEach(kw => {
+          if (haystack.includes(kw)) score += 2;
+          if (reg.title.toLowerCase().includes(kw)) score += 3;
+        });
+        if ((q.includes("paspor") || q.includes("elektronik") || q.includes("biaya")) && reg.id === "reg-paspor-elektronik") score += 8;
+        if ((q.includes("sakit") || q.includes("lancang kuning")) && reg.id === "reg-lancang-kuning") score += 10;
+        if ((q.includes("bebas visa") || q.includes("turki") || q.includes("brasil") || q.includes("makau")) && reg.id === "reg-bvk-2026") score += 10;
+        if ((q.includes("apec") || q.includes("pebisnis")) && reg.id === "reg-kpp-apec") score += 10;
+        if ((q.includes("visa") || q.includes("itas") || q.includes("itap") || q.includes("izin tinggal")) && reg.id === "reg-visa-itk-itas") score += 7;
+        if ((q.includes("penjamin") || q.includes("sponsor")) && reg.id === "reg-pengawasan-penjamin") score += 9;
+        if ((q.includes("cegah") || q.includes("tangkal") || q.includes("cekal")) && reg.id === "reg-cegah-tangkal") score += 8;
+        if ((q.includes("tppo") || q.includes("pmi") || q.includes("kerja")) && reg.id === "reg-anti-tppo") score += 9;
+        if ((q.includes("alamat") || q.includes("jam") || q.includes("buka") || q.includes("wa")) && reg.id === "reg-profil-kantor") score += 9;
+
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = reg;
+        }
+      });
+
+      if (bestMatch && highestScore >= 2) {
+        return { answer: `${bestMatch.content}` };
+      }
+
+      return {
+        answer: "Untuk informasi layanan Paspor Elektronik (5 & 10 tahun), Visa, maupun Izin Tinggal di Kantor Imigrasi Rokan Hilir, silakan hubungi WhatsApp resmi kami di 0811-7681-900 pada jam pelayanan (Senin–Kamis 07.30–16.00 WIB, Jumat 07.30–16.30 WIB)."
+      };
+    }
+
+    // =========================================================================
+    // I. RENDER SUBTITLE RINGKAS (TERPISAH DI BAWAH MASKOT)
+    // =========================================================================
+    function formatRichText(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.*?)\*\*/g, "<strong class='font-bold text-amber-300'>$1</strong>")
+        .replace(/\n/g, "<br/>");
+    }
+
+    function setSingleBubbleResponse(botText) {
+      const box = document.getElementById("chatMessagesList");
+      box.innerHTML = `<div class="text-slate-100">${formatRichText(botText)}</div>`;
+      box.scrollTop = 0;
+    }
+
+    function renderConversationExchange(userQuestion, botReply) {
+      const box = document.getElementById("chatMessagesList");
+      box.innerHTML = `
+        <div class="flex justify-end">
+          <div class="bg-sky-500/25 border border-sky-400/30 text-sky-100 rounded-2xl rounded-tr-sm px-3 py-1 text-xs max-w-[85%]">
+            ${formatRichText(userQuestion)}
+          </div>
+        </div>
+        <div class="text-slate-100 text-xs sm:text-sm leading-relaxed">
+          ${formatRichText(botReply)}
+        </div>
+      `;
+      box.scrollTop = 0;
+    }
+
+    function toggleChatExpand() {
+      isChatExpanded = !isChatExpanded;
+      const box = document.getElementById("chatMessagesList");
+      const btn = document.getElementById("btnExpandChat");
+      if (isChatExpanded) {
+        box.classList.remove("max-h-[12vh]");
+        box.classList.add("max-h-[24vh]");
+        btn.textContent = "⤡ Ringkas";
+      } else {
+        box.classList.remove("max-h-[24vh]");
+        box.classList.add("max-h-[12vh]");
+        btn.textContent = "⤢ Luaskan";
+      }
+    }
+
+    // =========================================================================
+    // J. PANEL PENGATURAN PETUGAS
+    // =========================================================================
+    function openAdminGate() {
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("pinErrorMsg").classList.add("hidden");
+      document.getElementById("adminPinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === adminPin) {
+        closeModal("adminPinModal");
+        openAdminDashboard();
+      } else {
+        document.getElementById("pinErrorMsg").classList.remove("hidden");
+      }
+    }
+
+    function openAdminDashboard() {
+      document.getElementById("voiceEngineSelect").value = voiceEngine;
+      document.getElementById("geminiVoicePersonaSelect").value = geminiVoicePersona;
+      document.getElementById("voicePitchRange").value = browserVoicePitch;
+      document.getElementById("pitchValueLabel").textContent = browserVoicePitch;
+      document.getElementById("voiceRateRange").value = browserVoiceRate;
+      document.getElementById("rateValueLabel").textContent = browserVoiceRate;
+
+      document.getElementById("geminiApiKeyInput").value = geminiApiKey;
+      document.getElementById("idleTimeoutSelect").value = String(idleTimeoutSeconds);
+      document.getElementById("newPinInput").value = adminPin;
+      document.getElementById("motionSensitivityRange").value = String(motionThreshold);
+      document.getElementById("motionSensLabel").textContent = String(motionThreshold);
+      document.getElementById("autoStartCamCheckbox").checked = autoStartCamera;
+      updateCameraUiIndicators(isCameraActive);
+
+      renderAdminRegulationsList();
+      document.getElementById("adminDashboardModal").classList.remove("hidden");
+    }
+
+    function testCustomVoice() {
+      voiceEngine = document.getElementById("voiceEngineSelect").value;
+      geminiVoicePersona = document.getElementById("geminiVoicePersonaSelect").value;
+      browserVoicePitch = parseFloat(document.getElementById("voicePitchRange").value);
+      browserVoiceRate = parseFloat(document.getElementById("voiceRateRange").value);
+      const tempKey = document.getElementById("geminiApiKeyInput").value.trim();
+      if (tempKey) geminiApiKey = tempKey;
+
+      speakText("Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Senang sekali bisa menyapa Anda dengan suara yang lebih alami hari ini!");
+    }
+
+    function saveAdminSettings() {
+      voiceEngine = document.getElementById("voiceEngineSelect").value;
+      geminiVoicePersona = document.getElementById("geminiVoicePersonaSelect").value;
+      browserVoicePitch = parseFloat(document.getElementById("voicePitchRange").value);
+      browserVoiceRate = parseFloat(document.getElementById("voiceRateRange").value);
+
+      geminiApiKey = document.getElementById("geminiApiKeyInput").value.trim();
+      const newIdle = parseInt(document.getElementById("idleTimeoutSelect").value, 10);
+      idleTimeoutSeconds = isNaN(newIdle) ? 120 : newIdle;
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (newPin.length >= 4) adminPin = newPin;
+      autoStartCamera = document.getElementById("autoStartCamCheckbox").checked;
+      motionThreshold = parseInt(document.getElementById("motionSensitivityRange").value, 10) || 28;
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.VOICE_ENGINE, voiceEngine);
+        localStorage.setItem(STORAGE_KEYS.VOICE_PERSONA, geminiVoicePersona);
+        localStorage.setItem(STORAGE_KEYS.VOICE_PITCH, String(browserVoicePitch));
+        localStorage.setItem(STORAGE_KEYS.VOICE_RATE, String(browserVoiceRate));
+        localStorage.setItem(STORAGE_KEYS.API_KEY, geminiApiKey);
+        localStorage.setItem(STORAGE_KEYS.IDLE_SEC, String(idleTimeoutSeconds));
+        localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, adminPin);
+        localStorage.setItem(STORAGE_KEYS.CAM_AUTO, String(autoStartCamera));
+        localStorage.setItem(STORAGE_KEYS.MOTION_SENS, String(motionThreshold));
+      } catch (e) {}
+
+      resetIdleTimer();
+      showToast("Pengaturan suara, kamera & AI berhasil disimpan.");
+    }
+
+    function renderAdminRegulationsList() {
+      const container = document.getElementById("adminRegulationsList");
+      container.innerHTML = regulations.map((reg, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold text-amber-300 truncate">${reg.number}</p>
+            <p class="text-xs font-bold text-white truncate">${reg.title}</p>
+          </div>
+          <button onclick="deleteRegulation(${idx})" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-bold flex-shrink-0">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    function addNewRegulation() {
+      const number = document.getElementById("regNumberInput").value.trim();
+      const title = document.getElementById("regTitleInput").value.trim();
+      const content = document.getElementById("regContentInput").value.trim();
+      if (!number || !title || !content) {
+        showToast("Lengkapi nomor peraturan, judul, dan isi aturan.");
+        return;
+      }
+      regulations.unshift({ id: "reg-" + Date.now(), number, title, content });
+      try { localStorage.setItem(STORAGE_KEYS.REGULATIONS, JSON.stringify(regulations)); } catch (e) {}
+      renderAdminRegulationsList();
+      document.getElementById("regNumberInput").value = "";
+      document.getElementById("regTitleInput").value = "";
+      document.getElementById("regContentInput").value = "";
+      showToast("Dasar hukum baru berhasil ditambahkan.");
+    }
+
+    function deleteRegulation(idx) {
+      if (regulations.length <= 1) return;
+      regulations.splice(idx, 1);
+      try { localStorage.setItem(STORAGE_KEYS.REGULATIONS, JSON.stringify(regulations)); } catch (e) {}
+      renderAdminRegulationsList();
+      showToast("Aturan dihapus.");
+    }
+
+    function resetDefaultRegulations() {
+      regulations = [...DEFAULT_REGULATIONS];
+      try { localStorage.setItem(STORAGE_KEYS.REGULATIONS, JSON.stringify(regulations)); } catch (e) {}
+      renderAdminRegulationsList();
+      showToast("Regulasi dikembalikan ke standar awal.");
+    }
+
+    // =========================================================================
+    // K. AUTO-RESET & UTILITAS
+    // =========================================================================
+    function resetIdleTimer() {
+      if (idleResetTimer) clearTimeout(idleResetTimer);
+      if (idleTimeoutSeconds <= 0) return;
+      idleResetTimer = setTimeout(() => {
+        stopAllAudio();
+        stopVoiceRecognition();
+        setActivityMode("calm_stand");
+        if (isChatExpanded) toggleChatExpand();
+        setSingleBubbleResponse("Halo! Selamat datang di **Kantor Imigrasi Rokan Hilir**. Tekan tombol mikrofon untuk berbicara atau ketik pertanyaan Anda seputar paspor, visa, dan izin tinggal.");
+      }, idleTimeoutSeconds * 1000);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toastNotification");
+      document.getElementById("toastText").textContent = message;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+  </script>
+</body>
+</html>
