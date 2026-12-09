@@ -1558,8 +1558,10 @@ ${knowledgeContext}`;
         for (const phrase of THINKING_FILLER_PHRASES) {
           const key = `${geminiVoicePersona}:${phrase}`;
           if (!fillerAudioCache.has(key)) {
-            const blob = await fetchGeminiNeuralTTSBlob(phrase, 12000);
-            if (blob) fillerAudioCache.set(key, blob);
+            const res = await fetchGeminiNeuralTTSBlob(phrase, 12000);
+            if (res && res.blob instanceof Blob) {
+              fillerAudioCache.set(key, res.blob);
+            }
           }
         }
       } finally {
@@ -1573,14 +1575,14 @@ ${knowledgeContext}`;
       if (voiceEngine === "gemini_neural" && geminiApiKey.trim().length > 10) {
         const cacheKey = `${geminiVoicePersona}:${cleanText}`;
         let blob = fillerAudioCache.get(cacheKey);
-        if (!blob) {
+        if (!(blob instanceof Blob)) {
           const ttsRes = await fetchGeminiNeuralTTSBlob(cleanText, 9000);
-          if (ttsRes && ttsRes.blob) {
+          if (ttsRes && ttsRes.blob instanceof Blob) {
             blob = ttsRes.blob;
             fillerAudioCache.set(cacheKey, blob);
           }
         }
-        if (blob) {
+        if (blob instanceof Blob) {
           await playAudioBlobPromise(blob);
           return;
         }
@@ -1607,13 +1609,17 @@ ${knowledgeContext}`;
         let blob = null;
         if (prefetchedBlobPromise) {
           const prefetched = await prefetchedBlobPromise;
-          blob = prefetched && prefetched.blob ? prefetched.blob : prefetched;
+          if (prefetched instanceof Blob) {
+            blob = prefetched;
+          } else if (prefetched && prefetched.blob instanceof Blob) {
+            blob = prefetched.blob;
+          }
         }
-        if (!blob) {
+        if (!(blob instanceof Blob)) {
           const ttsRes = await fetchGeminiNeuralTTSBlob(cleanText, 14000);
-          blob = ttsRes && ttsRes.blob ? ttsRes.blob : null;
+          blob = (ttsRes && ttsRes.blob instanceof Blob) ? ttsRes.blob : null;
         }
-        if (blob) {
+        if (blob instanceof Blob) {
           const played = await playAudioBlobPromise(blob);
           setActivityMode("idle");
           if (played) return;
@@ -1660,7 +1666,7 @@ ${knowledgeContext}`;
       const sample = "Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Suara saya sudah siap melayani Anda hari ini!";
       if (voiceEngine === "gemini_neural" && geminiApiKey.length > 10) {
         const ttsRes = await fetchGeminiNeuralTTSBlob(sample, 14000);
-        if (ttsRes && ttsRes.blob) {
+        if (ttsRes && ttsRes.blob instanceof Blob) {
           if (statusEl) statusEl.textContent = `✓ Aktif: Gemini Neural (${geminiVoicePersona} • ${ttsRes.model})`;
           await playAudioBlobPromise(ttsRes.blob);
           return;
@@ -1672,7 +1678,7 @@ ${knowledgeContext}`;
           timeout: "Koneksi ke server Gemini TTS melebihi batas waktu",
           network_error: "Koneksi jaringan ke server Gemini terputus"
         };
-        const detailMsg = reasonMap[ttsRes?.reason] || `Respons server: ${ttsRes?.reason || "gagal"}`;
+        const detailMsg = reasonMap[ttsRes?.reason] || `Respons server: ${ttsRes?.detail || ttsRes?.reason || "gagal"}`;
         if (statusEl) statusEl.textContent = `⚠ ${detailMsg} — memakai cadangan perangkat.`;
       } else if (statusEl) {
         statusEl.textContent = "✓ Aktif: Suara Perangkat Android";
