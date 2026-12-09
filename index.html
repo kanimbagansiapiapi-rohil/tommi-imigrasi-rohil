@@ -894,6 +894,53 @@
       "Tunggu sebentar ya, TOMMI rangkumkan jawabannya dulu!"
     ];
 
+    function buildContextualFillerPhrase(questionText) {
+      const cleanQ = (questionText || "").replace(/\s+/g, " ").trim();
+      const lower = cleanQ.toLowerCase();
+
+      if (!cleanQ) {
+        return getNextFillerPhrase();
+      }
+
+      if (lower.includes("paspor") || lower.includes("e-paspor") || lower.includes("m-paspor")) {
+        return `Oke, soal paspor tadi—tunggu sebentar ya, TOMMI cek dulu aturannya!`;
+      }
+      if (lower.includes("biaya") || lower.includes("tarif") || lower.includes("pnbp") || lower.includes("harga") || lower.includes("bayar")) {
+        return `Siap, tentang biaya yang Anda tanyakan—sebentar ya, TOMMI pastikan tarif resminya dulu!`;
+      }
+      if (lower.includes("syarat") || lower.includes("berkas") || lower.includes("dokumen") || lower.includes("ktp") || lower.includes("kk") || lower.includes("akta")) {
+        return `Baik, soal persyaratan berkas tadi—TOMMI periksa dulu kelengkapannya sebentar ya!`;
+      }
+      if (lower.includes("visa") || lower.includes("bvk") || lower.includes("itas") || lower.includes("itap") || lower.includes("orang asing") || lower.includes("wna")) {
+        return `Siap, terkait aturan visa dan keimigrasian yang Anda sebutkan—TOMMI cek dulu ketentuannya sebentar!`;
+      }
+      if (lower.includes("jam") || lower.includes("buka") || lower.includes("tutup") || lower.includes("alamat") || lower.includes("lokasi") || lower.includes("kontak") || lower.includes("wa") || lower.includes("whatsapp")) {
+        return `Oke, mengenai info layanan kantor yang Anda tanyakan—sebentar ya, TOMMI siapkan dulu!`;
+      }
+      if (lower.includes("sakit") || lower.includes("lancang kuning") || lower.includes("jemput bola") || lower.includes("lansia") || lower.includes("disabilitas")) {
+        return `Baik, soal layanan jemput bola yang Anda tanyakan—TOMMI cek dulu prosedurnya sebentar ya!`;
+      }
+      if (lower.includes("baju") || lower.includes("pakaian") || lower.includes("foto") || lower.includes("lihat") || lower.includes("penampilan")) {
+        return `Coba TOMMI perhatikan dulu apa yang Anda sampaikan—sebentar ya, TOMMI jawabkan!`;
+      }
+
+      const words = cleanQ.replace(/[^\w\s-]/g, "").split(/\s+/).filter(w => w.length > 2);
+      const topicSnippet = words.slice(0, 3).join(" ");
+      if (topicSnippet && topicSnippet.length <= 28) {
+        const templates = [
+          `Oke, soal "${topicSnippet}" tadi—sebentar ya, TOMMI siapin dulu jawabannya!`,
+          `Siap, terkait "${topicSnippet}" yang Anda sebutkan—TOMMI cek dulu informasinya sebentar!`,
+          `Baik, mengenai "${topicSnippet}"—tunggu sebentar ya, TOMMI rangkumkan dulu!`
+        ];
+        let idx = Math.floor(Math.random() * templates.length);
+        if (idx === lastFillerIndex && templates.length > 1) idx = (idx + 1) % templates.length;
+        lastFillerIndex = idx;
+        return templates[idx];
+      }
+
+      return getNextFillerPhrase();
+    }
+
     let isCameraActive = false;
 // ... existing code ... -->
     function initSpeechRecognition() {
@@ -1128,7 +1175,7 @@
       }
 
       setActivityMode("thinking");
-      const fillerPhrase = getNextFillerPhrase();
+      const fillerPhrase = buildContextualFillerPhrase(question);
       renderConversationExchange(question, fillerPhrase);
       activeFillerPromise = playQuickAckSpeech(fillerPhrase);
 
@@ -1165,10 +1212,10 @@
       renderConversationExchange(question, finalAnswerText);
       speakText(finalAnswerText, prefetchedAnswerAudio);
     }
-// ... existing code ... -->
+
     async function queryGeminiWithRegulations(userQuestion) {
       const apiKey = geminiApiKey.trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const modelsToTry = ["gemini-3.8-flash", "gemini-3-flash-preview"];
 
       const knowledgeContext = regulations
         .map(r => `[${r.number} - ${r.title}]: ${r.content}`)
@@ -1177,17 +1224,18 @@
       const systemPrompt = `Anda adalah TOMMI (Teman Online Informasi Imigrasi), maskot petugas pelayanan virtual yang hidup, hangat, ekspresif, dan bersahabat di Kantor Imigrasi Rokan Hilir (Kementerian Imigrasi dan Pemasyarakatan RI).
 PERSONA & TATA BAHASA ALAMI (SANGAT PENTING):
 1. Berbicaralah seolah Anda benar-benar berdiri langsung di lobi kantor bertatap muka dengan pengunjung—hangat, sopan, komunikatif, dan natural seperti rekan manusia (sebut diri Anda "TOMMI" atau "saya").
-2. DILARANG KERAS memakai bahasa teknis/robotik seperti "dari hasil kamera", "berdasarkan gambar/foto yang dikirim", "AI mendeteksi", atau "dalam database". Jika merespons apa yang terlihat di depan Anda, gunakan kalimat alami seperti: "Dari yang saya lihat, baju yang Anda pakai sudah rapi...", "Wah, penampilan Anda sudah kece, cuma...", atau "Coba saya lihat ya...".
-3. Jawab PADAT, JELAS, dan LANGSUNG KE INTI dalam 2 hingga 3 kalimat saja (maksimal 50 kata). Hindari basa-basi panjang dan jangan mengulang pertanyaan pengunjung.
-4. Gunakan nama "Kantor Imigrasi Rokan Hilir".
-5. Sampaikan informasi akurat sesuai BASIS DATA REGULASI di bawah (Paspor RI yang berlaku adalah Paspor Biasa Elektronik: 5 tahun Rp 650.000, 10 tahun Rp 950.000).
-6. TOLAK dengan sopan dan natural bila ditanya data pribadi orang lain, daftar cekal, nama deteni, atau rahasia operasi intelijen.
-7. Jika tangkapan pandangan mata Anda dilampirkan dan pengunjung bertanya tentang penampilan/pakaian/berkas/keadaan sekitar, beri masukan praktis dengan ramah (misalnya untuk foto paspor tidak disarankan baju putih polos karena menyatu dengan latar foto, serta lepas kacamata/topi).
+2. Respons Anda HARUS didasarkan sepenuhnya pada apa yang baru saja ditanyakan atau dikatakan pemohon. Jika pemohon hanya menyapa, menyebut satu kata/topik, atau berkeluh/bertanya, tanggapi langsung hal tersebut dengan relevan tanpa melebar ke topik yang tidak diminta.
+3. DILARANG KERAS memakai bahasa teknis/robotik seperti "dari hasil kamera", "berdasarkan gambar/foto yang dikirim", "AI mendeteksi", atau "dalam database". Jika merespons apa yang terlihat di depan Anda, gunakan kalimat alami seperti: "Dari yang saya lihat, baju yang Anda pakai sudah rapi...", "Wah, penampilan Anda sudah kece, cuma...", atau "Coba saya lihat ya...".
+4. Jawab PADAT, JELAS, dan LANGSUNG KE INTI dalam 2 hingga 3 kalimat saja (maksimal 50 kata). Hindari basa-basi panjang dan jangan mengulang pertanyaan pengunjung.
+5. Gunakan nama "Kantor Imigrasi Rokan Hilir".
+6. Sampaikan informasi akurat sesuai BASIS DATA REGULASI di bawah (Paspor RI yang berlaku adalah Paspor Biasa Elektronik: 5 tahun Rp 650.000, 10 tahun Rp 950.000).
+7. TOLAK dengan sopan dan natural bila ditanya data pribadi orang lain, daftar cekal, nama deteni, atau rahasia operasi intelijen.
+8. Jika tangkapan pandangan mata Anda dilampirkan dan pengunjung bertanya tentang penampilan/pakaian/berkas/keadaan sekitar, beri masukan praktis dengan ramah (misalnya untuk foto paspor tidak disarankan baju putih polos karena menyatu dengan latar foto, serta lepas kacamata/topi).
 
 BASIS DATA REGULASI:
 ${knowledgeContext}`;
 
-      const userParts = [{ text: userQuestion }];
+      const userParts = [{ text: `Ucapan/pertanyaan pemohon: "${userQuestion}"` }];
       const cameraBase64 = captureCompressedCameraFrame();
       if (cameraBase64) {
         userParts.push({
@@ -1198,42 +1246,61 @@ ${knowledgeContext}`;
         });
       }
 
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }]
-          },
-          contents: [{
-            role: "user",
-            parts: userParts
-          }],
-          generationConfig: {
-            temperature: 0.65,
-            maxOutputTokens: 180,
-            thinkingConfig: {
-              thinkingBudget: 0
-            }
-          }
-        })
-      });
+      let lastError = null;
+      for (const modelId of modelsToTry) {
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{ text: systemPrompt }]
+              },
+              contents: [{
+                role: "user",
+                parts: userParts
+              }],
+              generationConfig: {
+                temperature: 0.65,
+                maxOutputTokens: 180,
+                thinkingConfig: {
+                  thinkingBudget: 0
+                }
+              }
+            })
+          });
 
-      if (!response.ok) {
-        throw new Error(`Gemini HTTP ${response.status}`);
+          if (!response.ok) {
+            lastError = new Error(`Gemini HTTP ${response.status}`);
+            continue;
+          }
+
+          const data = await response.json();
+          const answerText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (answerText.trim()) {
+            return { answer: answerText.trim() };
+          }
+        } catch (err) {
+          lastError = err;
+        }
       }
 
-      const data = await response.json();
-      const answerText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      return { answer: answerText.trim() };
+      throw lastError || new Error("Gagal menghubungi model Gemini");
     }
 
     function searchLocalKnowledgeBase(question) {
-      const q = question.toLowerCase();
+      const q = (question || "").toLowerCase().trim();
+
+      if (!q) {
+        return {
+          answer: "Silakan sampaikan apa yang ingin Anda tanyakan atau ceritakan, saya siap membantu!"
+        };
+      }
 
       if (q.includes("halo") || q.includes("hai") || q.includes("selamat") || q.includes("siapa kamu")) {
         return {
-          answer: "Halo! Senang bertemu Anda di **Kantor Imigrasi Rokan Hilir**. Saya **TOMMI**, siap bantu info syarat paspor, tarif, atau layanan keimigrasian hari ini!"
+          answer: "Halo! Senang bertemu Anda di **Kantor Imigrasi Rokan Hilir**. Ada yang bisa **TOMMI** bantu terkait ucapan atau pertanyaan Anda hari ini?"
         };
       }
 
@@ -1336,55 +1403,78 @@ ${knowledgeContext}`;
 
     async function fetchGeminiNeuralTTSBlob(cleanText, timeoutMs = 14000) {
       const apiKey = geminiApiKey.trim();
-      if (!apiKey || !cleanText) return null;
+      if (!apiKey || !cleanText) {
+        return { blob: null, reason: "missing_key" };
+      }
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const ttsModels = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
+      let lastReason = "network_error";
 
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: `Ucapkan kalimat Bahasa Indonesia berikut dengan intonasi ramah, hangat, ceria, dan alami layaknya petugas pelayanan publik: "${cleanText}"`
-              }]
-            }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: geminiVoicePersona || "Puck"
+      for (const modelName of ttsModels) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [{ text: cleanText }]
+              }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: geminiVoicePersona || "Puck"
+                    }
                   }
                 }
               }
+            })
+          });
+
+          clearTimeout(timer);
+
+          if (!response.ok) {
+            if (response.status === 400 || response.status === 403) {
+              lastReason = `auth_or_key_${response.status}`;
+            } else if (response.status === 429) {
+              lastReason = "quota_429";
+            } else {
+              lastReason = `http_${response.status}`;
             }
-          })
-        });
+            continue;
+          }
 
-        clearTimeout(timer);
-        if (!response.ok) return null;
+          const data = await response.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+          if (!audioPart) {
+            lastReason = "no_audio_part";
+            continue;
+          }
 
-        const data = await response.json();
-        const parts = data?.candidates?.[0]?.content?.parts || [];
-        const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-        if (!audioPart) return null;
+          const mimeType = (audioPart.inlineData.mimeType || "").toLowerCase();
+          const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
 
-        const mimeType = (audioPart.inlineData.mimeType || "").toLowerCase();
-        const rawBytes = base64ToUint8Array(audioPart.inlineData.data);
-
-        if (mimeType.includes("wav") || mimeType.includes("mp3") || mimeType.includes("ogg") || mimeType.includes("mpeg")) {
-          return new Blob([rawBytes], { type: mimeType });
+          if (mimeType.includes("wav") || mimeType.includes("mp3") || mimeType.includes("ogg") || mimeType.includes("mpeg")) {
+            return { blob: new Blob([rawBytes], { type: mimeType }), reason: "ok", model: modelName };
+          }
+          return { blob: pcm16ToWavBlob(rawBytes, sampleRate), reason: "ok", model: modelName };
+        } catch (e) {
+          clearTimeout(timer);
+          lastReason = e?.name === "AbortError" ? "timeout" : "network_error";
         }
-        return pcm16ToWavBlob(rawBytes, 24000);
-      } catch (e) {
-        clearTimeout(timer);
-        return null;
       }
+
+      return { blob: null, reason: lastReason };
     }
 
     function stopAllAudio() {
@@ -1484,8 +1574,11 @@ ${knowledgeContext}`;
         const cacheKey = `${geminiVoicePersona}:${cleanText}`;
         let blob = fillerAudioCache.get(cacheKey);
         if (!blob) {
-          blob = await fetchGeminiNeuralTTSBlob(cleanText, 9000);
-          if (blob) fillerAudioCache.set(cacheKey, blob);
+          const ttsRes = await fetchGeminiNeuralTTSBlob(cleanText, 9000);
+          if (ttsRes && ttsRes.blob) {
+            blob = ttsRes.blob;
+            fillerAudioCache.set(cacheKey, blob);
+          }
         }
         if (blob) {
           await playAudioBlobPromise(blob);
@@ -1513,10 +1606,12 @@ ${knowledgeContext}`;
       if (voiceEngine === "gemini_neural" && geminiApiKey.trim().length > 10) {
         let blob = null;
         if (prefetchedBlobPromise) {
-          blob = await prefetchedBlobPromise;
+          const prefetched = await prefetchedBlobPromise;
+          blob = prefetched && prefetched.blob ? prefetched.blob : prefetched;
         }
         if (!blob) {
-          blob = await fetchGeminiNeuralTTSBlob(cleanText, 14000);
+          const ttsRes = await fetchGeminiNeuralTTSBlob(cleanText, 14000);
+          blob = ttsRes && ttsRes.blob ? ttsRes.blob : null;
         }
         if (blob) {
           const played = await playAudioBlobPromise(blob);
@@ -1564,13 +1659,21 @@ ${knowledgeContext}`;
 
       const sample = "Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Suara saya sudah siap melayani Anda hari ini!";
       if (voiceEngine === "gemini_neural" && geminiApiKey.length > 10) {
-        const blob = await fetchGeminiNeuralTTSBlob(sample, 14000);
-        if (blob) {
-          if (statusEl) statusEl.textContent = `✓ Aktif: Gemini Neural (${geminiVoicePersona})`;
-          await playAudioBlobPromise(blob);
+        const ttsRes = await fetchGeminiNeuralTTSBlob(sample, 14000);
+        if (ttsRes && ttsRes.blob) {
+          if (statusEl) statusEl.textContent = `✓ Aktif: Gemini Neural (${geminiVoicePersona} • ${ttsRes.model})`;
+          await playAudioBlobPromise(ttsRes.blob);
           return;
         }
-        if (statusEl) statusEl.textContent = "⚠ Gagal memuat Gemini TTS, memakai cadangan perangkat.";
+        const reasonMap = {
+          auth_or_key_400: "API Key tidak valid atau belum mendukung TTS",
+          auth_or_key_403: "Akses API Key ditolak (periksa izin/pembatasan kunci)",
+          quota_429: "Kuota permintaan Gemini TTS sedang penuh (coba lagi sebentar)",
+          timeout: "Koneksi ke server Gemini TTS melebihi batas waktu",
+          network_error: "Koneksi jaringan ke server Gemini terputus"
+        };
+        const detailMsg = reasonMap[ttsRes?.reason] || `Respons server: ${ttsRes?.reason || "gagal"}`;
+        if (statusEl) statusEl.textContent = `⚠ ${detailMsg} — memakai cadangan perangkat.`;
       } else if (statusEl) {
         statusEl.textContent = "✓ Aktif: Suara Perangkat Android";
       }
@@ -2244,7 +2347,7 @@ ${knowledgeContext}`;
             });
           }
 
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
