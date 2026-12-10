@@ -126,14 +126,17 @@
     .zzz-2 { animation: zzzFloat 2.8s ease-out infinite 1.4s; }
 
     @keyframes musicNoteRise {
-      0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
-      30% { opacity: 0.95; }
-      100% { transform: translate(10px, -26px) scale(1.1); opacity: 0; }
-    }
-    .music-note-1 { animation: musicNoteRise 2.6s ease-out infinite; }
-    .music-note-2 { animation: musicNoteRise 2.6s ease-out infinite 1.3s; }
+    0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+    30% { opacity: 0.95; }
+    100% { transform: translate(10px, -26px) scale(1.1); opacity: 0; }
+  }
+  .music-note-1 { animation: musicNoteRise 2.6s ease-out infinite; }
+  .music-note-2 { animation: musicNoteRise 2.6s ease-out infinite 1.3s; }
+  .love-heart-1 { animation: musicNoteRise 2.3s ease-out infinite; }
+  .love-heart-2 { animation: musicNoteRise 2.3s ease-out infinite 0.8s; }
+  .love-heart-3 { animation: musicNoteRise 2.3s ease-out infinite 1.5s; }
 
-    @keyframes micGlowSoft {
+  @keyframes micGlowSoft {
       0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
       50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0.12); }
     }
@@ -607,6 +610,17 @@
                   <line x1="284" y1="168" x2="294" y2="176" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round" />
                   <path d="M194,182 Q202,192 210,183 Q218,192 226,182" fill="none" stroke="url(#eveLedCyanWhite)" stroke-width="6" stroke-linecap="round" />
                 </g>
+
+                <!-- 14. Ekspresi Emot LOVE / Saranghaeyo (♥ ♥ + Pipi Merona) -->
+                <g id="faceLove" class="eve-face-layer" opacity="0">
+                  <path d="M164,164 C164,164 140,148 140,134 C140,124 149,119 156,123 C160,125 164,130 164,130 C164,130 168,125 172,123 C179,119 188,124 188,134 C188,148 164,164 164,164 Z" fill="#fb7185" />
+                  <circle cx="153" cy="132" r="3.5" fill="#ffe4e6" />
+                  <path d="M256,164 C256,164 232,148 232,134 C232,124 241,119 248,123 C252,125 256,130 256,130 C256,130 260,125 264,123 C271,119 280,124 280,134 C280,148 256,164 256,164 Z" fill="#fb7185" />
+                  <circle cx="245" cy="132" r="3.5" fill="#ffe4e6" />
+                  <ellipse cx="134" cy="171" rx="14" ry="6.5" fill="#f43f5e" opacity="0.65" />
+                  <ellipse cx="286" cy="171" rx="14" ry="6.5" fill="#f43f5e" opacity="0.65" />
+                  <path d="M191,180 Q200,194 210,183 Q220,194 229,180" fill="none" stroke="#fda4af" stroke-width="6.5" stroke-linecap="round" />
+                </g>
               </g>
 
               <!-- Lapisan Matriks Pixel & Scanline EVE di Atas Ekspresi -->
@@ -630,6 +644,13 @@
           <g id="musicNotesGroup" opacity="0" class="transition-opacity duration-300">
             <text x="56" y="108" fill="#fde047" font-size="22" font-weight="900" class="music-note-1">♪</text>
             <text x="348" y="102" fill="#38bdf8" font-size="24" font-weight="900" class="music-note-2">♫</text>
+          </g>
+
+          <!-- EFEK HATI MELAYANG SAAT EMOT LOVE / SARANGHAEYO AKTIF -->
+          <g id="loveHeartsGroup" opacity="0" class="transition-opacity duration-300" filter="url(#eveLedGlow)">
+            <text x="64" y="114" fill="#fb7185" font-size="24" font-weight="900" class="love-heart-1">♥</text>
+            <text x="342" y="108" fill="#f43f5e" font-size="26" font-weight="900" class="love-heart-2">♥</text>
+            <text x="206" y="42" fill="#fda4af" font-size="20" font-weight="900" class="love-heart-3">♥</text>
           </g>
         </g>
       </svg>
@@ -1183,19 +1204,31 @@
     let sustainedPresenceFrames = 0;
     let lastProactiveVisionAt = 0;
     let isProactiveVisionBusy = false;
+    let lastGestureCheckAt = 0;
+    let isGestureCheckBusy = false;
+    let lastWaveSpokenAt = 0;
+    let lastLoveSpokenAt = 0;
     let idleResetTimer = null;
+    const revokedApiKeys = new Set();
 
     // =========================================================================
     // C. MANAJEMEN MULTI-KEY GEMINI & STATUS KONEKSI
     // =========================================================================
+    function buildGeminiGenerateUrl(model, apiKey) {
+      const cleanKey = (apiKey || "").trim();
+      if (cleanKey.startsWith("AQ.")) {
+        return `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      }
+      return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    }
+
     function rebuildApiKeyPool() {
       const raw = (appState.geminiApiKey || "").trim();
       const parts = raw
         .split(/[\s,;]+/)
         .map(k => k.trim())
-        .filter(k => k.length >= 20);
+        .filter(k => k.length >= 20 && !revokedApiKeys.has(k));
       const uniqueParts = [...new Set(parts)];
-      // Prioritaskan kunci AIzaSy di urutan awal agar koneksi pertama langsung instan, tetap rotasi semua kunci
       const standardKeys = uniqueParts.filter(k => k.startsWith("AIza"));
       const authKeys = uniqueParts.filter(k => !k.startsWith("AIza"));
       appState.apiKeyPool = [...standardKeys, ...authKeys];
@@ -1211,13 +1244,17 @@
     }
 
     function getOrderedApiKeysForCall() {
-      if (appState.apiKeyPool.length === 0) return [];
-      const ordered = [];
-      const len = appState.apiKeyPool.length;
-      for (let i = 0; i < len; i++) {
-        ordered.push(appState.apiKeyPool[(appState.apiKeyIndex + i) % len]);
+      const ordered = [""];
+      if (appState.apiKeyPool.length > 0) {
+        const len = appState.apiKeyPool.length;
+        for (let i = 0; i < len; i++) {
+          const candidate = appState.apiKeyPool[(appState.apiKeyIndex + i) % len];
+          if (!revokedApiKeys.has(candidate) && !ordered.includes(candidate)) {
+            ordered.push(candidate);
+          }
+        }
+        appState.apiKeyIndex = (appState.apiKeyIndex + 1) % len;
       }
-      appState.apiKeyIndex = (appState.apiKeyIndex + 1) % len;
       return ordered;
     }
 
@@ -1234,7 +1271,7 @@
       } else {
         badge.className = "h-10 px-2.5 sm:px-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 backdrop-blur-md border border-amber-400/40 flex items-center gap-1.5 text-amber-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95 shadow-lg";
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
-        text.textContent = "Isi API Key";
+        text.textContent = "Koneksi Gemini";
       }
     }
 
@@ -1334,8 +1371,6 @@
       if (!cleanText) return { buffer: null, error: "Teks kosong" };
 
       const keys = getOrderedApiKeysForCall();
-      if (keys.length === 0) return { buffer: null, error: "API Key belum diisi" };
-
       const ttsModels = ["gemini-2.5-flash-preview-tts"];
       const voiceName = appState.geminiVoiceName || "Puck";
       let lastError = "Gagal terhubung ke Gemini TTS";
@@ -1346,7 +1381,7 @@
           const timer = setTimeout(() => controller.abort(), timeoutMs);
 
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const url = buildGeminiGenerateUrl(model, apiKey);
             const res = await fetch(url, {
               method: "POST",
               headers: {
@@ -1373,7 +1408,26 @@
             clearTimeout(timer);
 
             if (!res.ok) {
-              lastError = `HTTP ${res.status}`;
+              let detailMsg = "";
+              try {
+                const errJson = await res.json();
+                detailMsg = errJson?.error?.message || "";
+              } catch {}
+              if (res.status === 403 && apiKey) {
+                revokedApiKeys.add(apiKey);
+                rebuildApiKeyPool();
+              }
+              if (res.status === 403) {
+                if (detailMsg.toLowerCase().includes("leaked")) {
+                  lastError = "HTTP 403: API Key terblokir publik, ganti dengan API Key baru dari Google AI Studio";
+                } else if (detailMsg.toLowerCase().includes("not been used") || detailMsg.toLowerCase().includes("disabled")) {
+                  lastError = "HTTP 403: Generative Language API belum aktif di proyek Google Cloud Anda";
+                } else {
+                  lastError = `HTTP 403${detailMsg ? `: ${detailMsg.slice(0, 85)}` : " (Akses API Key ditolak)"}`;
+                }
+              } else {
+                lastError = `HTTP ${res.status}${detailMsg ? `: ${detailMsg.slice(0, 75)}` : ""}`;
+              }
               if (res.status === 429 || res.status === 403 || res.status === 401 || res.status === 400) break;
               continue;
             }
@@ -1406,61 +1460,191 @@
     }
 
     async function playDecodedGeminiBuffer(audioBuffer, onEndedCallback = null, onStartedCallback = null) {
+      if (!audioBuffer) {
+        if (onStartedCallback) onStartedCallback();
+        if (onEndedCallback) onEndedCallback();
+        return;
+      }
+
+      stopAllAudio();
       const ctx = ensureUnlockedAudioContext();
-      if (!ctx || !audioBuffer) {
+      if (!ctx) {
         if (onStartedCallback) onStartedCallback();
         if (onEndedCallback) onEndedCallback();
         return;
       }
 
       if (ctx.state === "suspended") {
-        try {
-          await ctx.resume();
-        } catch {}
+        await ctx.resume().catch(() => {});
       }
 
-      stopAllAudio();
-      const source = ctx.createBufferSource();
-      source.buffer = audioBuffer;
-      source.playbackRate.value = Math.max(0.85, Math.min(1.25, parseFloat(appState.voiceRate) || 1.05));
-      source.connect(ctx.destination);
-      currentBufferSource = source;
+      try {
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.playbackRate.value = Math.max(0.85, Math.min(1.25, parseFloat(appState.voiceRate) || 1.05));
 
-      appState.isSpeaking = true;
-      const wave = document.getElementById("speakingWave");
-      if (wave) {
-        wave.classList.remove("hidden");
-        wave.classList.add("flex");
-      }
-      updateStatusBadge("TOMMI Menjawab...", "bg-amber-400", "text-amber-300");
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = 1.18;
+        source.connect(gainNode);
+        gainNode.connect(ctx.destination);
 
-      source.onended = () => {
-        if (currentBufferSource === source) {
-          currentBufferSource = null;
-        }
-        appState.isSpeaking = false;
+        currentBufferSource = source;
+        appState.isSpeaking = true;
+
+        const wave = document.getElementById("speakingWave");
         if (wave) {
-          wave.classList.add("hidden");
-          wave.classList.remove("flex");
+          wave.classList.remove("hidden");
+          wave.classList.add("flex");
         }
-        if (!appState.isListening && !appState.isThinking) {
-          rigPhysics.targetTurnX = 0;
-          setActivityMode("idle_calm");
-          updateStatusBadge("TOMMI Siap Menyapa", "bg-emerald-400", "text-sky-300");
-        }
-        if (onEndedCallback) onEndedCallback();
-      };
+        updateStatusBadge("TOMMI Menjawab...", "bg-amber-400", "text-amber-300");
 
-      if (onStartedCallback) onStartedCallback();
-      source.start(0);
+        source.onended = () => {
+          if (currentBufferSource === source) {
+            currentBufferSource = null;
+          }
+          appState.isSpeaking = false;
+          if (wave) {
+            wave.classList.add("hidden");
+            wave.classList.remove("flex");
+          }
+          if (!appState.isListening && !appState.isThinking) {
+            rigPhysics.targetTurnX = 0;
+            setActivityMode("idle_calm");
+            updateStatusBadge("TOMMI Siap Menyapa", "bg-emerald-400", "text-sky-300");
+          }
+          if (onEndedCallback) onEndedCallback();
+        };
+
+        if (onStartedCallback) onStartedCallback();
+        source.start(0);
+      } catch {
+        appState.isSpeaking = false;
+        if (onStartedCallback) onStartedCallback();
+        if (onEndedCallback) onEndedCallback();
+      }
+    }
+
+    function speakWithDeviceFallback(textToSpeak, onEndedCallback = null, onStartedCallback = null) {
+      const cleanText = (textToSpeak || "").replace(/[*#_`~]/g, "").trim();
+      if (!cleanText || !("speechSynthesis" in window)) {
+        if (onStartedCallback) onStartedCallback();
+        if (onEndedCallback) onEndedCallback();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = "id-ID";
+        utter.rate = Math.max(0.85, Math.min(1.25, parseFloat(appState.voiceRate) || 1.05));
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => (v.lang || "").toLowerCase().includes("id"));
+        if (idVoice) utter.voice = idVoice;
+
+        const wave = document.getElementById("speakingWave");
+        utter.onstart = () => {
+          appState.isSpeaking = true;
+          if (wave) {
+            wave.classList.remove("hidden");
+            wave.classList.add("flex");
+          }
+          updateStatusBadge("TOMMI Menjawab...", "bg-amber-400", "text-amber-300");
+          if (onStartedCallback) onStartedCallback();
+        };
+        utter.onend = () => {
+          appState.isSpeaking = false;
+          if (wave) {
+            wave.classList.add("hidden");
+            wave.classList.remove("flex");
+          }
+          if (!appState.isListening && !appState.isThinking) {
+            rigPhysics.targetTurnX = 0;
+            setActivityMode("idle_calm");
+            updateStatusBadge("TOMMI Siap Menyapa", "bg-emerald-400", "text-sky-300");
+          }
+          if (onEndedCallback) onEndedCallback();
+        };
+        utter.onerror = () => {
+          appState.isSpeaking = false;
+          if (onEndedCallback) onEndedCallback();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch {
+        if (onStartedCallback) onStartedCallback();
+        if (onEndedCallback) onEndedCallback();
+      }
     }
 
     // =========================================================================
-    // E. MESIN ANIMASI 60FPS MULTI-SIDE 2.5D POV, ARTIKULASI FLUIDA & EKSPRESI EVE
+    // E. MESIN FISIKA ANIMASI 2.5D MULTI-SIDE POV & EKSPRESI OTONOM
     // =========================================================================
+    const ACTIVITY_THEMES = {
+      idle_calm: 0,
+      idle_wave: 1,
+      wave: 1,
+      idle_cat_face: 3,
+      cat_pose: 3,
+      love_pose: 3,
+      idle_music_groove: 2,
+      idle_starry_cheer: 4,
+      cheer: 4,
+      salute_respect: 0,
+      point_badge: 4,
+      hands_on_hips: 0,
+      shy_cover: 3,
+      idle_wink: 1,
+      idle_proud: 4,
+      idle_observe: 2,
+      idle_curious_look: 2,
+      curious_lean: 2,
+      idle_sleepy: 0,
+      idle_bengong: 3,
+      idle_stretch: 4,
+      listening: 2,
+      thinking: 3,
+      speaking: 0,
+      explain_both: 0,
+      explain_right: 4,
+      nod_warm: 1,
+      custom_ai_pose: 2
+    };
+
+    const SPOTLIGHT_CLASSES = [
+      "bg-sky-400/20",
+      "bg-amber-400/25",
+      "bg-emerald-400/20",
+      "bg-rose-400/25",
+      "bg-teal-400/25"
+    ];
+
+    function switchBackgroundTheme(themeIndex) {
+      for (let i = 0; i < 5; i++) {
+        const el = document.getElementById(`bgTheme${i}`);
+        if (!el) continue;
+        el.classList.toggle("opacity-100", i === themeIndex);
+        el.classList.toggle("opacity-0", i !== themeIndex);
+      }
+      const aura = document.getElementById("stageSpotlightAura");
+      if (aura) {
+        aura.classList.remove(...SPOTLIGHT_CLASSES);
+        aura.classList.add(SPOTLIGHT_CLASSES[themeIndex] || SPOTLIGHT_CLASSES[0]);
+      }
+    }
+
+    let autonomousTimerId = null;
+
     const rigPhysics = {
       t: 0,
       lastFrameTime: 0,
+      activityMode: "idle_calm",
+      currentFace: "happy",
+      isBlinking: false,
+      waveBlend: 0,
+      speakBlend: 0,
+      grooveBlend: 0,
+      catBlend: 0,
+      sleepBlend: 0,
+      loveBlend: 0,
       lookX: 0,
       lookY: 0,
       targetLookX: 0,
@@ -1480,88 +1664,25 @@
       leftLegY: 0,
       rightLegY: 0,
       customRig: {
-        leftArmAngle: 24,
-        rightArmAngle: -24,
+        leftArmAngle: 28,
+        rightArmAngle: -28,
         headTilt: 0,
         bodyTilt: 0
-      },
-      waveBlend: 0,
-      speakBlend: 0,
-      grooveBlend: 0,
-      catBlend: 0,
-      sleepBlend: 0,
-      activityMode: "idle_calm",
-      currentFace: "happy",
-      isBlinking: false
-    };
-
-    const ACTIVITY_THEMES = {
-      idle_calm: 0,
-      idle_observe: 2,
-      idle_wave: 0,
-      idle_cat_face: 3,
-      idle_bengong: 2,
-      idle_sleepy: 3,
-      idle_music_groove: 1,
-      idle_starry_cheer: 4,
-      idle_stretch: 4,
-      idle_curious_look: 0,
-      idle_wink: 1,
-      idle_proud: 4,
-      listening: 2,
-      thinking: 1,
-      speaking: 0,
-      explain_both: 0,
-      explain_right: 0,
-      wave: 0,
-      salute_respect: 4,
-      point_badge: 4,
-      hands_on_hips: 4,
-      shy_cover: 3,
-      cheer: 4,
-      cat_pose: 3,
-      nod_warm: 0,
-      curious_lean: 2,
-      custom_ai_pose: 2
-    };
-
-    const SPOTLIGHT_CLASSES = [
-      "bg-sky-400/20",
-      "bg-amber-400/25",
-      "bg-teal-400/25",
-      "bg-indigo-400/25",
-      "bg-emerald-400/25"
-    ];
-
-    let autonomousTimerId = null;
-
-    function switchBackgroundTheme(themeIndex) {
-      for (let i = 0; i < 5; i++) {
-        const el = document.getElementById(`bgTheme${i}`);
-        if (el) {
-          el.classList.toggle("opacity-100", i === themeIndex);
-          el.classList.toggle("opacity-0", i !== themeIndex);
-        }
       }
-      const aura = document.getElementById("stageSpotlightAura");
-      if (aura) {
-        SPOTLIGHT_CLASSES.forEach(cls => aura.classList.remove(cls));
-        aura.classList.add(SPOTLIGHT_CLASSES[themeIndex % SPOTLIGHT_CLASSES.length]);
-      }
-    }
+    };
 
     function setFacialExpression(faceName) {
       const validFaces = [
         "happy", "attentive", "thinking", "speaking",
         "cat", "sleep", "bengong", "starry",
-        "wink", "proud", "surprised", "shy"
+        "wink", "proud", "surprised", "shy", "love"
       ];
       const safeFace = validFaces.includes(faceName) ? faceName : "happy";
       rigPhysics.currentFace = safeFace;
       const faces = [
         "faceHappy", "faceAttentive", "faceThinking", "faceSpeaking",
         "faceCat", "faceSleep", "faceBengong", "faceStarry", "faceBlink",
-        "faceWink", "faceProud", "faceSurprised", "faceShy"
+        "faceWink", "faceProud", "faceSurprised", "faceShy", "faceLove"
       ];
       const activeId = rigPhysics.isBlinking && safeFace !== "sleep"
         ? "faceBlink"
@@ -1580,6 +1701,9 @@
 
       const bengongGroup = document.getElementById("bengongBubbleGroup");
       if (bengongGroup) bengongGroup.setAttribute("opacity", safeFace === "bengong" ? "1" : "0");
+
+      const loveGroup = document.getElementById("loveHeartsGroup");
+      if (loveGroup) loveGroup.setAttribute("opacity", safeFace === "love" ? "1" : "0");
     }
 
     function applyCustomRigDirective(customRig) {
@@ -1614,6 +1738,7 @@
       else if (mode === "thinking") setFacialExpression("thinking");
       else if (mode === "speaking" || mode === "explain_both" || mode === "explain_right" || mode === "nod_warm") setFacialExpression("speaking");
       else if (mode === "idle_cat_face" || mode === "cat_pose") setFacialExpression("cat");
+      else if (mode === "love_pose") setFacialExpression("love");
       else if (mode === "idle_sleepy") setFacialExpression("sleep");
       else if (mode === "idle_bengong") setFacialExpression("bengong");
       else if (mode === "idle_starry_cheer" || mode === "cheer") setFacialExpression("starry");
@@ -1761,6 +1886,7 @@
 
         const isSpeakingLike = ["speaking", "explain_both", "explain_right", "nod_warm", "custom_ai_pose"].includes(mode);
         const isCatLike = ["idle_cat_face", "cat_pose"].includes(mode);
+        const isLoveLike = mode === "love_pose";
         const isCheerLike = ["idle_starry_cheer", "cheer"].includes(mode);
         const isWaveLike = ["idle_wave", "wave"].includes(mode);
 
@@ -1768,6 +1894,7 @@
         rigPhysics.speakBlend += ((isSpeakingLike ? 1 : 0) - rigPhysics.speakBlend) * ease;
         rigPhysics.grooveBlend += ((mode === "idle_music_groove" ? 1 : 0) - rigPhysics.grooveBlend) * ease;
         rigPhysics.catBlend += ((isCatLike ? 1 : 0) - rigPhysics.catBlend) * ease;
+        rigPhysics.loveBlend += ((isLoveLike ? 1 : 0) - rigPhysics.loveBlend) * ease;
         rigPhysics.sleepBlend += ((mode === "idle_sleepy" ? 1 : 0) - rigPhysics.sleepBlend) * ease;
 
         rigPhysics.lookX += (rigPhysics.targetLookX - rigPhysics.lookX) * fastEase;
@@ -1855,6 +1982,15 @@
           tRH = -12 - Math.sin(t * 4.2) * 6 * rigPhysics.catBlend;
           targetBodyY = -2.5 + Math.sin(t * 3.4) * 2.8;
           targetHeadTilt = Math.sin(t * 2.8) * 6.0;
+        } else if (isLoveLike) {
+          tLS = 68;
+          tLE = 66;
+          tLH = 18 + Math.sin(t * 4.5) * 6 * rigPhysics.loveBlend;
+          tRS = -68;
+          tRE = -66;
+          tRH = -18 - Math.sin(t * 4.5) * 6 * rigPhysics.loveBlend;
+          targetBodyY = -3.0 + Math.sin(t * 3.8) * 3.0;
+          targetHeadTilt = Math.sin(t * 2.6) * 6.5;
         } else if (mode === "idle_sleepy") {
           targetBodyY = Math.sin(t * 1.2) * 2.4 + 3.2;
           targetBodyTilt = 2.8;
@@ -2112,6 +2248,10 @@
 
     async function startVisionCamera() {
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Perangkat atau browser ini tidak mendukung akses kamera.");
+          return;
+        }
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
           cameraStream = null;
@@ -2124,6 +2264,7 @@
           },
           audio: false
         };
+
         cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
         const videoEl = document.getElementById("cameraVideoFeed");
         const adminPreview = document.getElementById("adminCameraPreview");
@@ -2133,18 +2274,32 @@
         }
         if (adminPreview) {
           adminPreview.srcObject = cameraStream;
-          adminPreview.classList.toggle("scale-x-[-1]", appState.cameraFacingMode === "user");
           await adminPreview.play().catch(() => {});
         }
 
         appState.cameraActive = true;
-        updateCameraUiState(true);
-        startMotionEyeTrackingLoop();
-        showToast("Kamera penglihatan TOMMI aktif");
+        prevGrayFrame = null;
+        sustainedPresenceFrames = 0;
+
+        document.getElementById("cameraLiveDot")?.classList.remove("hidden");
+        const flipBtn = document.getElementById("btnFlipCameraTop");
+        if (flipBtn) {
+          flipBtn.classList.remove("hidden");
+          flipBtn.classList.add("flex");
+        }
+        const statusBadge = document.getElementById("cameraStatusBadge");
+        if (statusBadge) {
+          statusBadge.textContent = "Aktif";
+          statusBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35";
+        }
+        document.getElementById("adminCameraPlaceholder")?.classList.add("hidden");
+        document.getElementById("adminTrackingReticle")?.classList.remove("hidden");
+
+        startMotionAndEyeTrackingLoop();
+        showToast("Kamera penglihatan & pelacakan mata TOMMI aktif");
       } catch (err) {
         appState.cameraActive = false;
-        updateCameraUiState(false);
-        showToast("Izin kamera ditolak atau tidak tersedia");
+        showToast("Izin kamera ditolak atau kamera tidak tersedia.");
       }
     }
 
@@ -2157,96 +2312,104 @@
         cameraStream.getTracks().forEach(t => t.stop());
         cameraStream = null;
       }
-      prevGrayFrame = null;
+      const videoEl = document.getElementById("cameraVideoFeed");
+      const adminPreview = document.getElementById("adminCameraPreview");
+      if (videoEl) videoEl.srcObject = null;
+      if (adminPreview) adminPreview.srcObject = null;
+
       appState.cameraActive = false;
-      updateCameraUiState(false);
+      prevGrayFrame = null;
+      sustainedPresenceFrames = 0;
+
+      document.getElementById("cameraLiveDot")?.classList.add("hidden");
+      const flipBtn = document.getElementById("btnFlipCameraTop");
+      if (flipBtn) {
+        flipBtn.classList.add("hidden");
+        flipBtn.classList.remove("flex");
+      }
+      const statusBadge = document.getElementById("cameraStatusBadge");
+      if (statusBadge) {
+        statusBadge.textContent = "Nonaktif";
+        statusBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10";
+      }
+      document.getElementById("adminCameraPlaceholder")?.classList.remove("hidden");
+      document.getElementById("adminTrackingReticle")?.classList.add("hidden");
+
       rigPhysics.targetLookX = 0;
       rigPhysics.targetLookY = 0;
       rigPhysics.targetTurnX = 0;
-      showToast("Kamera dimatikan");
+      showToast("Kamera TOMMI dimatikan");
     }
 
-    function updateCameraUiState(active) {
-      const liveDot = document.getElementById("cameraLiveDot");
-      const btnFlip = document.getElementById("btnFlipCameraTop");
-      const statusBadge = document.getElementById("cameraStatusBadge");
-      const placeholder = document.getElementById("adminCameraPlaceholder");
-      const reticle = document.getElementById("adminTrackingReticle");
-
-      if (liveDot) liveDot.classList.toggle("hidden", !active);
-      if (btnFlip) {
-        btnFlip.classList.toggle("hidden", !active);
-        btnFlip.classList.toggle("flex", active);
-      }
-      if (statusBadge) {
-        statusBadge.textContent = active ? "Aktif" : "Nonaktif";
-        statusBadge.className = active
-          ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
-          : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10";
-      }
-      if (placeholder) placeholder.classList.toggle("hidden", active);
-      if (reticle) reticle.classList.toggle("hidden", !active);
-    }
-
-    function startMotionEyeTrackingLoop() {
+    function startMotionAndEyeTrackingLoop() {
       if (motionInterval) clearInterval(motionInterval);
       const videoEl = document.getElementById("cameraVideoFeed");
-      const canvas = document.getElementById("motionDetectCanvas");
+      const motionCanvas = document.getElementById("motionDetectCanvas");
       const reticle = document.getElementById("adminTrackingReticle");
-      if (!videoEl || !canvas) return;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      const w = canvas.width;
-      const h = canvas.height;
+      if (!videoEl || !motionCanvas) return;
+
+      const ctx = motionCanvas.getContext("2d", { willReadFrequently: true });
+      const w = motionCanvas.width;
+      const h = motionCanvas.height;
 
       motionInterval = setInterval(() => {
-        if (!appState.cameraActive || videoEl.readyState < 2) return;
+        if (!appState.cameraActive || videoEl.readyState < 2 || !ctx) return;
+
         ctx.drawImage(videoEl, 0, 0, w, h);
         const frame = ctx.getImageData(0, 0, w, h).data;
         const gray = new Uint8Array(w * h);
-
         for (let i = 0, p = 0; i < frame.length; i += 4, p++) {
           gray[p] = (frame[i] * 77 + frame[i + 1] * 150 + frame[i + 2] * 29) >> 8;
         }
 
         if (prevGrayFrame) {
-          const threshold = appState.motionSensitivity || 28;
+          const threshold = Math.max(10, Number(appState.motionSensitivity) || 28);
           let sumX = 0;
           let sumY = 0;
-          let count = 0;
+          let changedPixels = 0;
 
           for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
               const idx = y * w + x;
-              if (Math.abs(gray[idx] - prevGrayFrame[idx]) > threshold) {
+              const diff = Math.abs(gray[idx] - prevGrayFrame[idx]);
+              if (diff > threshold) {
                 sumX += x;
                 sumY += y;
-                count++;
+                changedPixels++;
               }
             }
           }
 
-          if (count > 12) {
+          if (changedPixels >= 18) {
             appState.lastPersonSeenAt = Date.now();
-            sustainedPresenceFrames++;
-            const normX = (sumX / count) / w;
-            const normY = (sumY / count) / h;
-            const mirroredX = appState.cameraFacingMode === "user" ? (1 - normX) : normX;
+            sustainedPresenceFrames = Math.min(20, sustainedPresenceFrames + 1);
 
-            rigPhysics.targetLookX = (mirroredX - 0.5) * 14;
-            rigPhysics.targetLookY = (normY - 0.5) * 9;
-            rigPhysics.targetTurnX = Math.max(-1, Math.min(1, (mirroredX - 0.5) * 1.9));
+            const cx = sumX / changedPixels;
+            const cy = sumY / changedPixels;
+            const normX = appState.cameraFacingMode === "user"
+              ? (0.5 - cx / w) * 2
+              : (cx / w - 0.5) * 2;
+            const normY = (cy / h - 0.5) * 2;
+
+            rigPhysics.targetLookX = Math.max(-12, Math.min(12, normX * 12));
+            rigPhysics.targetLookY = Math.max(-7, Math.min(7, normY * 7));
+            rigPhysics.targetTurnX = Math.max(-0.85, Math.min(0.85, normX * 0.75));
 
             if (reticle) {
-              reticle.style.left = `${(mirroredX * 100).toFixed(1)}%`;
-              reticle.style.top = `${(normY * 100).toFixed(1)}%`;
+              reticle.style.left = `${(50 + normX * 42).toFixed(1)}%`;
+              reticle.style.top = `${(50 + normY * 42).toFixed(1)}%`;
             }
 
-            if (rigPhysics.activityMode === "idle_sleepy" || rigPhysics.activityMode === "idle_bengong") {
-              setActivityMode("idle_observe");
-            }
-
-            // Picu pengamatan vision otonom TOMMI bila ada pengunjung terdeteksi konsisten
+            // Picu deteksi gestur cepat (lambaian tangan / pose cinta / saranghaeyo) & pengamatan proaktif
             if (
+              !isGestureCheckBusy &&
+              !appState.isListening &&
+              !appState.isThinking &&
+              !appState.isSpeaking &&
+              Date.now() - lastGestureCheckAt > 3000
+            ) {
+              checkCameraGestureFast();
+            } else if (
               sustainedPresenceFrames >= 6 &&
               !isProactiveVisionBusy &&
               !appState.isListening &&
@@ -2259,10 +2422,127 @@
             }
           } else {
             sustainedPresenceFrames = Math.max(0, sustainedPresenceFrames - 1);
+            // Tetap deteksi pose cinta/saranghaeyo statis bila pengunjung baru saja terlihat di depan kamera
+            if (
+              Date.now() - appState.lastPersonSeenAt < 12000 &&
+              !isGestureCheckBusy &&
+              !appState.isListening &&
+              !appState.isThinking &&
+              !appState.isSpeaking &&
+              Date.now() - lastGestureCheckAt > 3400
+            ) {
+              checkCameraGestureFast();
+            }
           }
         }
         prevGrayFrame = gray;
       }, 180);
+    }
+
+    async function checkCameraGestureFast() {
+      if (!appState.cameraActive || isGestureCheckBusy) return;
+      const keys = getOrderedApiKeysForCall();
+      if (keys.length === 0) return;
+
+      const imageBase64 = captureVisionFrameBase64(320, 240);
+      if (!imageBase64) return;
+
+      isGestureCheckBusy = true;
+      lastGestureCheckAt = Date.now();
+
+      try {
+        const gesturePrompt = `Perhatikan gestur tangan dan pose pengunjung di depan layar secara cepat dan akurat:
+1. Jika pengunjung MELAMBAIKAN TANGAN / MENGANGKAT TANGAN MENYAPA ke arah layar, kembalikan gesture="wave".
+2. Jika pengunjung membuat POSE CINTA / LOVE / SARANGHAEYO (seperti finger heart jempol-telunjuk menyilang, hati dua tangan di atas kepala atau di dada, maupun membentuk simbol hati), kembalikan gesture="love".
+3. Jika tidak ada gestur lambaian atau cinta, kembalikan gesture="none".`;
+
+        for (const apiKey of keys) {
+          const url = buildGeminiGenerateUrl("gemini-3-flash-preview", apiKey);
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { text: gesturePrompt },
+                  { inlineData: { mimeType: "image/jpeg", data: imageBase64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 120,
+                responseMimeType: "application/json",
+                responseSchema: {
+                  type: "OBJECT",
+                  properties: {
+                    gesture: {
+                      type: "STRING",
+                      enum: ["none", "wave", "love"]
+                    },
+                    shortReaction: {
+                      type: "STRING"
+                    }
+                  },
+                  required: ["gesture"]
+                }
+              }
+            })
+          });
+
+          if (!res.ok) {
+            if (res.status === 403 && apiKey) {
+              revokedApiKeys.add(apiKey);
+              rebuildApiKeyPool();
+            }
+            continue;
+          }
+
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+          if (!raw) break;
+
+          const parsed = JSON.parse(raw);
+          if (appState.isListening || appState.isThinking || appState.isSpeaking) break;
+
+          if (parsed.gesture === "wave") {
+            setActivityMode("wave", "happy");
+            scheduleNextAutonomousActivity();
+            if (Date.now() - lastWaveSpokenAt > 25000) {
+              lastWaveSpokenAt = Date.now();
+              const waveGreet = (parsed.shortReaction || "").trim() || "Halo! Selamat datang di Kantor Imigrasi Rokan Hilir, ada yang bisa TOMMI bantu?";
+              const latestBubble = document.getElementById("latestBubble");
+              if (latestBubble) latestBubble.textContent = waveGreet;
+              if (!appState.voiceMuted) {
+                const audioRes = await fetchGeminiNativeAudioBuffer(waveGreet, 5500);
+                if (audioRes.buffer && !appState.isListening && !appState.isThinking) {
+                  playDecodedGeminiBuffer(audioRes.buffer);
+                }
+              }
+            }
+          } else if (parsed.gesture === "love") {
+            setActivityMode("love_pose", "love");
+            scheduleNextAutonomousActivity();
+            if (Date.now() - lastLoveSpokenAt > 22000) {
+              lastLoveSpokenAt = Date.now();
+              const loveGreet = (parsed.shortReaction || "").trim() || "Wah, terima kasih cintanya! TOMMI juga senang sekali menyapa Anda di Kantor Imigrasi Rokan Hilir!";
+              const latestBubble = document.getElementById("latestBubble");
+              if (latestBubble) latestBubble.textContent = loveGreet;
+              if (!appState.voiceMuted) {
+                const audioRes = await fetchGeminiNativeAudioBuffer(loveGreet, 5500);
+                if (audioRes.buffer && !appState.isListening && !appState.isThinking) {
+                  playDecodedGeminiBuffer(audioRes.buffer);
+                }
+              }
+            }
+          }
+          break;
+        }
+      } catch {
+        // Abaikan error sementara pada deteksi gestur latar belakang
+      } finally {
+        isGestureCheckBusy = false;
+      }
     }
 
     async function triggerProactiveVisionObservation() {
@@ -2278,7 +2558,7 @@
 
       try {
         const apiKey = keys[0];
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = buildGeminiGenerateUrl("gemini-3-flash-preview", apiKey);
         const prompt = `Kamu adalah TOMMI, maskot hidup Kantor Imigrasi Rokan Hilir yang sedang mengamati lobi pelayanan.
 Lihat apa yang ada di hadapanmu saat ini dan putuskan sendiri reaksi tubuh, ekspresi wajah, dan apakah kamu perlu menyapa/berkomentar ramah.
 Aturan:
@@ -2308,11 +2588,11 @@ Aturan:
                   spokenReaction: { type: "STRING" },
                   expression: {
                     type: "STRING",
-                    enum: ["happy", "attentive", "wink", "proud", "surprised", "shy", "cat", "starry"]
+                    enum: ["happy", "attentive", "wink", "proud", "surprised", "shy", "cat", "starry", "love"]
                   },
                   pose: {
                     type: "STRING",
-                    enum: ["wave", "salute_respect", "point_badge", "hands_on_hips", "shy_cover", "cheer", "cat_pose", "nod_warm", "curious_lean", "custom_ai_pose"]
+                    enum: ["wave", "salute_respect", "point_badge", "hands_on_hips", "shy_cover", "cheer", "cat_pose", "love_pose", "nod_warm", "curious_lean", "custom_ai_pose"]
                   },
                   lookDirection: {
                     type: "STRING",
@@ -2375,15 +2655,15 @@ Aturan:
       }
     }
 
-    function captureVisionFrameBase64() {
+    function captureVisionFrameBase64(targetW = 512, targetH = 384) {
       const videoEl = document.getElementById("cameraVideoFeed");
       const canvas = document.getElementById("visionCaptureCanvas");
       if (!appState.cameraActive || !videoEl || !canvas || videoEl.readyState < 2) return null;
-      canvas.width = 512;
-      canvas.height = 384;
+      canvas.width = targetW;
+      canvas.height = targetH;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
       return dataUrl.split(",")[1] || null;
     }
 
@@ -2575,7 +2855,7 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 7000);
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const url = buildGeminiGenerateUrl(model, apiKey);
             const payload = {
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: "user", parts: userParts }],
@@ -2592,12 +2872,12 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
                     },
                     expression: {
                       type: "STRING",
-                      enum: ["happy", "attentive", "thinking", "speaking", "wink", "proud", "surprised", "shy", "cat", "starry"],
+                      enum: ["happy", "attentive", "thinking", "speaking", "wink", "proud", "surprised", "shy", "cat", "starry", "love"],
                       description: "Ekspresi wajah LED EVE TOMMI yang diputuskan sendiri oleh AI."
                     },
                     pose: {
                       type: "STRING",
-                      enum: ["explain_both", "explain_right", "wave", "salute_respect", "point_badge", "hands_on_hips", "shy_cover", "cheer", "cat_pose", "nod_warm", "curious_lean", "custom_ai_pose"],
+                      enum: ["explain_both", "explain_right", "wave", "salute_respect", "point_badge", "hands_on_hips", "shy_cover", "cheer", "cat_pose", "love_pose", "nod_warm", "curious_lean", "custom_ai_pose"],
                       description: "Pose gerakan tubuh & tangan TOMMI yang diputuskan sendiri oleh AI."
                     },
                     lookDirection: {
@@ -2763,11 +3043,15 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
             renderConversationExchange(trimmed, finalAnswer, false);
           }
         );
-      } else {
+      } else if (!appState.voiceMuted) {
         const tag = document.getElementById("activeVoiceEngineTag");
-        if (tag && !appState.voiceMuted) {
-          tag.textContent = "Mode Teks (Cek API/Koneksi)";
+        if (tag) {
+          tag.textContent = "Suara Perangkat (Cadangan)";
         }
+        renderConversationExchange(trimmed, finalAnswer, false);
+        setActivityMode(chosenPose, chosenExpr, aiDirective.customRig || null);
+        speakWithDeviceFallback(finalAnswer);
+      } else {
         renderConversationExchange(trimmed, finalAnswer, false);
         setActivityMode(chosenPose, chosenExpr, aiDirective.customRig || null);
         updateStatusBadge("TOMMI Menjawab...", "bg-amber-400", "text-amber-300");
@@ -3020,7 +3304,8 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
         if (statusEl) statusEl.textContent = `✓ Berhasil! Suara asli Gemini (${appState.geminiVoiceName}) aktif.`;
         playDecodedGeminiBuffer(buffer);
       } else {
-        if (statusEl) statusEl.textContent = `⚠ Gagal memuat suara Gemini (${error || "periksa kunci/kuota"}).`;
+        if (statusEl) statusEl.textContent = `⚠ Gagal memuat suara Gemini (${error || "periksa kunci/kuota"}). Memutar suara cadangan...`;
+        speakWithDeviceFallback(sample);
       }
     }
 
@@ -3180,7 +3465,7 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
           if (summary) break;
           for (const model of pdfModels) {
             try {
-              const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+              const url = buildGeminiGenerateUrl(model, apiKey);
               const res = await fetch(url, {
                 method: "POST",
                 headers: {
