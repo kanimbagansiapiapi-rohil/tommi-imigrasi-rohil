@@ -1103,11 +1103,14 @@
     // =========================================================================
     // B. KONFIGURASI SERAGAM GLOBAL & MULTI-KEY GEMINI AKTIF
     // =========================================================================
+    const KNOWN_REVOKED_KEYS = new Set([
+      "AIzaSyDdIPmaqXi-dBjlBE8XF85kYPrtm6K64f0"
+    ]);
+
     const DEFAULT_MULTI_API_KEYS = [
       "AQ.Ab8RN6JCZ7pNwLXwuOkOY7mW7F0Qrhum_JGzYx4f2Sr5OR6DNQ",
       "AQ.Ab8RN6Ll00MR10LsBFoRHRVqmsOgZic8yPCr03wfp3qAiVQP8g",
-      "AQ.Ab8RN6L-IJENbh_Uqj73D4E9HbzPOPJ13dnCXIhoAGx-GBzigQ",
-      "AIzaSyDdIPmaqXi-dBjlBE8XF85kYPrtm6K64f0"
+      "AQ.Ab8RN6L-IJENbh_Uqj73D4E9HbzPOPJ13dnCXIhoAGx-GBzigQ"
     ].join(",");
 
     const GLOBAL_TOMMI_CONFIG = {
@@ -1209,7 +1212,7 @@
     let lastWaveSpokenAt = 0;
     let lastLoveSpokenAt = 0;
     let idleResetTimer = null;
-    const revokedApiKeys = new Set();
+    const revokedApiKeys = new Set(KNOWN_REVOKED_KEYS);
 
     // =========================================================================
     // C. MANAJEMEN MULTI-KEY GEMINI & STATUS KONEKSI
@@ -1238,22 +1241,35 @@
 
       const badge = document.getElementById("keyPoolCountBadge");
       if (badge) {
-        badge.textContent = `${appState.apiKeyPool.length} Kunci Aktif`;
+        badge.textContent = `${appState.apiKeyPool.length} Kunci Aktif (${standardKeys.length} TTS)`;
       }
       updateGeminiStatusBadge();
     }
 
-    function getOrderedApiKeysForCall() {
-      const ordered = [""];
-      if (appState.apiKeyPool.length > 0) {
-        const len = appState.apiKeyPool.length;
+    function getOrderedApiKeysForCall(ttsOnly = false) {
+      const ordered = [];
+      const pool = ttsOnly
+        ? appState.apiKeyPool.filter(k => k.startsWith("AIza") && !revokedApiKeys.has(k))
+        : appState.apiKeyPool.filter(k => !revokedApiKeys.has(k));
+
+      if (pool.length > 0) {
+        const len = pool.length;
         for (let i = 0; i < len; i++) {
-          const candidate = appState.apiKeyPool[(appState.apiKeyIndex + i) % len];
-          if (!revokedApiKeys.has(candidate) && !ordered.includes(candidate)) {
+          const candidate = pool[(appState.apiKeyIndex + i) % len];
+          if (!ordered.includes(candidate)) {
             ordered.push(candidate);
           }
         }
-        appState.apiKeyIndex = (appState.apiKeyIndex + 1) % len;
+        appState.apiKeyIndex = (appState.apiKeyIndex + 1) % Math.max(1, appState.apiKeyPool.length);
+      }
+
+      // Sertakan kunci runtime kosong sebagai jalur otomatis lingkungan preview
+      if (!ordered.includes("")) {
+        if (ordered.length === 0) {
+          ordered.unshift("");
+        } else {
+          ordered.push("");
+        }
       }
       return ordered;
     }
@@ -1264,14 +1280,19 @@
       const text = document.getElementById("geminiStatusText");
       if (!badge || !dot || !text) return;
 
-      if (appState.apiKeyPool.length > 0) {
+      const ttsKeyCount = appState.apiKeyPool.filter(k => k.startsWith("AIza")).length;
+      if (ttsKeyCount > 0) {
         badge.className = "h-10 px-2.5 sm:px-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 backdrop-blur-md border border-emerald-400/40 flex items-center gap-1.5 text-emerald-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95 shadow-lg";
         dot.className = "w-2 h-2 rounded-full bg-emerald-400";
         text.textContent = `Gemini Aktif (${appState.apiKeyPool.length})`;
+      } else if (appState.apiKeyPool.length > 0) {
+        badge.className = "h-10 px-2.5 sm:px-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 backdrop-blur-md border border-sky-400/40 flex items-center gap-1.5 text-sky-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95 shadow-lg";
+        dot.className = "w-2 h-2 rounded-full bg-sky-400";
+        text.textContent = `AI Aktif • Tambah Key AIza`;
       } else {
         badge.className = "h-10 px-2.5 sm:px-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 backdrop-blur-md border border-amber-400/40 flex items-center gap-1.5 text-amber-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95 shadow-lg";
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
-        text.textContent = "Koneksi Gemini";
+        text.textContent = "Isi API Key AIza";
       }
     }
 
@@ -1370,10 +1391,13 @@
       const cleanText = (textToSpeak || "").replace(/[*#_`~]/g, "").trim();
       if (!cleanText) return { buffer: null, error: "Teks kosong" };
 
-      const keys = getOrderedApiKeysForCall();
+      const keys = getOrderedApiKeysForCall(true);
       const ttsModels = ["gemini-2.5-flash-preview-tts"];
       const voiceName = appState.geminiVoiceName || "Puck";
-      let lastError = "Gagal terhubung ke Gemini TTS";
+      const hasStandardAiStudioKey = appState.apiKeyPool.some(k => k.startsWith("AIza") && !revokedApiKeys.has(k));
+      let lastError = hasStandardAiStudioKey
+        ? "Gagal terhubung ke Gemini TTS"
+        : "Membutuhkan API Key Google AI Studio berawalan AIzaSy... (kunci AQ. hanya untuk teks/vision, bukan suara TTS)";
 
       for (const apiKey of keys) {
         for (const model of ttsModels) {
@@ -1417,16 +1441,18 @@
                 revokedApiKeys.add(apiKey);
                 rebuildApiKeyPool();
               }
-              if (res.status === 403) {
-                if (detailMsg.toLowerCase().includes("leaked")) {
-                  lastError = "HTTP 403: API Key terblokir publik, ganti dengan API Key baru dari Google AI Studio";
-                } else if (detailMsg.toLowerCase().includes("not been used") || detailMsg.toLowerCase().includes("disabled")) {
-                  lastError = "HTTP 403: Generative Language API belum aktif di proyek Google Cloud Anda";
+              if (apiKey) {
+                if (res.status === 403) {
+                  if (detailMsg.toLowerCase().includes("leaked")) {
+                    lastError = "HTTP 403: API Key lama diblokir Google karena terekspos publik — buat API Key baru (AIzaSy...) di aistudio.google.com";
+                  } else if (detailMsg.toLowerCase().includes("not been used") || detailMsg.toLowerCase().includes("disabled")) {
+                    lastError = "HTTP 403: Generative Language API belum aktif di proyek Google Cloud Anda";
+                  } else {
+                    lastError = `HTTP 403${detailMsg ? `: ${detailMsg.slice(0, 85)}` : " (Akses API Key ditolak)"}`;
+                  }
                 } else {
-                  lastError = `HTTP 403${detailMsg ? `: ${detailMsg.slice(0, 85)}` : " (Akses API Key ditolak)"}`;
+                  lastError = `HTTP ${res.status}${detailMsg ? `: ${detailMsg.slice(0, 75)}` : ""}`;
                 }
-              } else {
-                lastError = `HTTP ${res.status}${detailMsg ? `: ${detailMsg.slice(0, 75)}` : ""}`;
               }
               if (res.status === 429 || res.status === 403 || res.status === 401 || res.status === 400) break;
               continue;
@@ -1536,10 +1562,17 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(cleanText);
         utter.lang = "id-ID";
-        utter.rate = Math.max(0.85, Math.min(1.25, parseFloat(appState.voiceRate) || 1.05));
+        utter.rate = Math.max(0.88, Math.min(1.22, parseFloat(appState.voiceRate) || 1.04));
+        utter.pitch = 1.06;
+
         const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find(v => (v.lang || "").toLowerCase().includes("id"));
-        if (idVoice) utter.voice = idVoice;
+        const preferredIdVoice =
+          voices.find(v => /gadis|ardi|online.*natural/i.test(v.name || "") && (v.lang || "").toLowerCase().includes("id")) ||
+          voices.find(v => /google.*bahasa|indonesia/i.test(v.name || "") && (v.lang || "").toLowerCase().includes("id")) ||
+          voices.find(v => (v.lang || "").toLowerCase().startsWith("id"));
+        if (preferredIdVoice) {
+          utter.voice = preferredIdVoice;
+        }
 
         const wave = document.getElementById("speakingWave");
         utter.onstart = () => {
@@ -2851,7 +2884,8 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
       const textModels = ["gemini-3-flash-preview", "gemini-2.5-flash"];
 
       for (const apiKey of keys) {
-        for (const model of textModels) {
+        const modelsForKey = apiKey.startsWith("AQ.") ? ["gemini-2.5-flash"] : textModels;
+        for (const model of modelsForKey) {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 7000);
           try {
@@ -3267,11 +3301,12 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
       document.getElementById("motionSensLabel").textContent = `Sedang (${appState.motionSensitivity || 28})`;
       document.getElementById("autoStartCameraCheck").checked = Boolean(appState.autoStartCamera);
 
+      const ttsKeyCount = appState.apiKeyPool.filter(k => k.startsWith("AIza")).length;
       const statusEl = document.getElementById("voiceSupportStatus");
       if (statusEl) {
-        statusEl.textContent = appState.apiKeyPool.length > 0
-          ? `✓ Siap memakai suara asli Gemini (${appState.geminiVoiceName}) dengan ${appState.apiKeyPool.length} kunci.`
-          : "⚠ Isi minimal 1 API Key Gemini agar suara asli Gemini aktif.";
+        statusEl.textContent = ttsKeyCount > 0
+          ? `✓ Siap memakai suara asli Gemini (${appState.geminiVoiceName}) dengan ${ttsKeyCount} kunci AIzaSy.`
+          : "⚠ Belum ada API Key AIzaSy... aktif (kunci AQ. hanya untuk teks/vision). Tempel API Key baru dari aistudio.google.com di Bagian 2.";
       }
 
       renderRegulationList();
@@ -3298,13 +3333,13 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
       const statusEl = document.getElementById("voiceSupportStatus");
       if (statusEl) statusEl.textContent = "Menghubungkan ke suara asli Gemini...";
 
-      const sample = "Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Suara asli Gemini saya sudah aktif dan siap melayani Anda.";
+      const sample = "Halo! Saya TOMMI dari Kantor Imigrasi Rokan Hilir. Suara saya sudah aktif dan siap melayani Anda.";
       const { buffer, error } = await fetchGeminiNativeAudioBuffer(sample, 9000);
       if (buffer) {
         if (statusEl) statusEl.textContent = `✓ Berhasil! Suara asli Gemini (${appState.geminiVoiceName}) aktif.`;
         playDecodedGeminiBuffer(buffer);
       } else {
-        if (statusEl) statusEl.textContent = `⚠ Gagal memuat suara Gemini (${error || "periksa kunci/kuota"}). Memutar suara cadangan...`;
+        if (statusEl) statusEl.textContent = `⚠ ${error || "Periksa API Key AIzaSy di Bagian 2"}. Memutar suara cadangan Bahasa Indonesia...`;
         speakWithDeviceFallback(sample);
       }
     }
@@ -3537,7 +3572,13 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
 
         const savedCfg = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || "null");
         if (savedCfg) {
-          if (savedCfg.geminiApiKey) appState.geminiApiKey = savedCfg.geminiApiKey;
+          if (savedCfg.geminiApiKey) {
+            const cleanedKeys = savedCfg.geminiApiKey
+              .split(/[\s,;]+/)
+              .map(k => k.trim())
+              .filter(k => k.length >= 20 && !KNOWN_REVOKED_KEYS.has(k));
+            appState.geminiApiKey = cleanedKeys.length > 0 ? cleanedKeys.join(",") : DEFAULT_MULTI_API_KEYS;
+          }
           if (savedCfg.adminPin) appState.adminPin = savedCfg.adminPin;
           if (savedCfg.idleTimeoutSec !== undefined) appState.idleTimeoutSec = savedCfg.idleTimeoutSec;
           if (savedCfg.geminiVoiceName) appState.geminiVoiceName = savedCfg.geminiVoiceName;
@@ -3549,6 +3590,13 @@ ${recentChat ? `Percakapan terakhir:\n${recentChat}` : ""}`;
         }
       } catch {
         appState.regulations = [...DEFAULT_REGULATIONS];
+      }
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        } catch {}
       }
 
       rebuildApiKeyPool();
